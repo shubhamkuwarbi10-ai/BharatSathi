@@ -251,7 +251,9 @@ The format is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules:
   any number that is not a date or a reference number (पत्रांक, प्रकरण संख्या ...); a two-item list
   ("A तथा B") is not read as a list; a reason given with "होने से" is missed; a plain "नहीं है"
   answer to a yes/no question is read as no answer; a conditional promise ("... के बाद कर दिया
-  जायेगा", "नियमानुसार") is often read as Deflected; a synonym the lists lack ("कब्जा" /
+  जायेगा", "नियमानुसार") is often read as Deflected; a future verb not in `hindi_core.FUTURE_VERBS`
+  ("लगेगा", "करवाएगा") is read as no action (Deflected); a negated future ("नहीं कराई जाएगी") is read
+  as a promise (Promised later); a synonym the lists lack ("कब्जा" /
   "अतिक्रमण") gives a false "not mentioned"; a demand made only of place words and a verb
   ("सामुदायिक केंद्र बनवाया जाए") finds no report sentence. (Orders to do work, "निर्देशित /
   आदेशित / निर्देश दिए", are no longer read as work done.) All of these only change the check's

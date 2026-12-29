@@ -183,7 +183,12 @@ README for the numbers). Every rule moves a label away from Addressed unless it 
   proposal or estimate sent up for approval is Promised later only when a promise word (प्रस्ताव,
   स्वीकृति, बजट) names the step; otherwise it is Deflected. A sample sent for testing is pending
   (Promised later). अग्रेषित is a transfer like अग्रसारित; जाँचाधीन and प्रतीक्षित are pending.
-- The future is read in every spelling ("जाएगा", "जायेगा", "जावेगा"), as in `hindi_core.FUTURE_VERBS`.
+- The offline promise list reads the future verbs of `hindi_core.FUTURE_VERBS`, the list the code rules
+  use, in the spellings reports use ("जाएगा", "जायेगा", "जावेगा", "जायगा", "जाऐगी", "जाएगें"). A future
+  verb outside that list ("लगेगा", "करवाएगा") is a promise for the code rules only; offline it is read as
+  no action (Deflected). (2026-12-29: nine rarer spellings were missing from the offline list, and two
+  of them, "जाऐंगे" / "जाऐंगी", from the code rules too. No dev report uses any of them, so dev results
+  did not change; unit tests cover each.)
 - A place or institution word alone (विद्यालय, पंचायत ...) does not tie a demand to a report sentence.
   "भवन" is not a place word, and a demand whose content words are all place words is matched normally.
 - A report is "unclear" only when it is not mainly Devanagari; a short report is checked normally.

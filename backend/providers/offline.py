@@ -10,10 +10,11 @@ import re
 from typing import Optional
 
 # Word matching (stopwords, synonyms, information words) is shared with the evidence check in
-# backend/hindi_text.py, and the suffix list is in backend/hindi_core.py: edit those lists there.
+# backend/hindi_text.py, and the suffix list and the future verbs are in backend/hindi_core.py: edit those
+# lists there.
 # Whether a sentence GIVES the asked information (a list, a reason, a state ...) is in offline_answers.py.
 from ..evidence import find_sentence
-from ..hindi_text import claims_partial_work, claims_work_done, clauses, same_word
+from ..hindi_text import FUTURE_VERBS, claims_partial_work, claims_work_done, clauses, same_word
 from ..hindi_text import content_words as _content_words
 from ..hindi_text import demand_type  # also imported from here by tests
 from ..hindi_text import has_phrase as _has
@@ -63,13 +64,12 @@ GENERIC_MARKERS = ("आवश्यक कार्यवाही", "निय�
 # Lines about "the other points"; with short generic lines, the quote for a demand the report never names.
 OTHER_POINTS = ("अन्य बिंदुओं", "शेष बिंदुओं", "अन्य बिन्दुओं", "शेष बिन्दुओं", "अन्य बिंदु", "शेष बिंदु")
 # Future, conditional or still-in-progress action. Bare "के उपरांत" and "सर्वे" are left out:
-# "निरीक्षण के उपरांत" is the past and "सर्वे सूची" is just a list name. Reports spell the future
-# "जाएगा" and "जायेगा" (also "जावेगा"): the common spellings are here; hindi_core.FUTURE_VERBS also has
-# जायगी, जाऐगा, जाऐगी, जाएगें, जायेगें, which these markers do not list.
+# "निरीक्षण के उपरांत" is the past and "सर्वे सूची" is just a list name. The जा- / करे- future verbs
+# ("जाएगा", "जायेगा", "जावेगा", "जाऐगी" ...) are hindi_core.FUTURE_VERBS, the list the code rules use:
+# add a new spelling there. Other future verbs ("लगेगा", "करवाएगा") are read only by the code rules.
 PROMISE_MARKERS = ("प्रस्तावित", "प्रस्ताव", "बजट", "धनराशि उपलब्ध", "धनराशि प्राप्त", "स्वीकृति",
-                   "होने के उपरांत", "होने पर", "होते ही", "करने पर", "जाएगा", "जाएगी", "जाएंगे",
-                   "जाएंगी", "जायेगा", "जायेगी", "जायेंगे", "जायेंगी", "जावेगा", "जावेगी", "जावेंगे",
-                   "जायगा", "होगा", "होगी", "होंगे", "करेगा", "करेगी", "करेंगे", "जाना है",
+                   "होने के उपरांत", "होने पर", "होते ही", "करने पर", *sorted(FUTURE_VERBS),
+                   "होगा", "होगी", "होंगे", "जाना है",
                    "जा रहा है", "जा रही है", "जा रहे हैं", "प्रगति पर", "प्रचलित", "सर्वे के उपरांत",
                    "सर्वे के बाद", "सर्वेक्षण के उपरांत", "शीघ्र", "यथाशीघ्र", "लंबित", "प्रक्रियाधीन",
                    "विचाराधीन", "जाँचाधीन", "प्रतीक्षित", "कार्ययोजना", "चल रहा है", "चल रही है", "आगामी")

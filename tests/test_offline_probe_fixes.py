@@ -303,6 +303,23 @@ def test_every_spelling_of_the_future_is_a_promise(verb):
     assert d.label == "Promised later"
 
 
+@pytest.mark.parametrize("report", [
+    "पुलिया का मरम्मत कार्य अगले माह के अंत तक करा दिया जाऐगा",
+    "पुलिया की मरम्मत अगले माह के अंत तक करा दी जायगी",
+    "पुलिया की मरम्मत अगले माह के अंत तक करा दी जाऐगी",
+    "पुलिया पर नए पत्थर अगले माह के अंत तक लगा दिए जाएगें",
+    "पुलिया पर नए पत्थर अगले माह के अंत तक लगा दिए जायेगें",
+    "पुलिया पर नए पत्थर अगले माह के अंत तक लगा दिए जावेगें",
+    "पुलिया पर नए पत्थर अगले माह के अंत तक लगा दिए जाऐंगे",
+    "पुलिया पर नई ईंटें अगले माह के अंत तक लगा दी जावेंगी",
+    "पुलिया पर नई ईंटें अगले माह के अंत तक लगा दी जाऐंगी",
+])
+def test_rarer_spellings_of_the_future_are_promises_too(report):
+    # The offline promise markers take their future verbs from hindi_core.FUTURE_VERBS, so these rarer
+    # spellings (once missing from the markers) are a promise too, not "no action".
+    assert offline("पुलिया की मरम्मत कराई जाए", report).label == "Promised later"
+
+
 # ---------- safety invariants on every case above ----------
 
 def test_invariants_on_every_case_in_this_file():

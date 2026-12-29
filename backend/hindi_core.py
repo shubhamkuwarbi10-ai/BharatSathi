@@ -82,7 +82,7 @@ def same_word(a: str, b: str) -> bool:
 # One word at a time; whole promise phrases (is_future) are in hindi_dates.py.
 # A future verb, with the spellings found in reports ("जावेगी", "जायगा", "जाऐगी", "जाएगें").
 FUTURE_VERBS = set(normalise("जाएगा जाएगी जाएंगे जाएंगी जायेगा जायेगी जायेंगे जायेंगी जावेगा जावेगी जावेंगे जायगा "
-                             "जायगी जाऐगा जाऐगी जाएगें जायेगें करेगा करेगी करेंगे").split())
+                             "जायगी जाऐगा जाऐगी जाऐंगे जाऐंगी जाएगें जायेगें जावेंगी जावेगें करेगा करेगी करेंगे").split())
 # Any other future form, by its ending: "बिछवाएगा", "शीघ्र बिछेगी", "कनेक्शन मिलेगा". A few nouns share
 # the ending ("मनरेगा", "मेगा शिविर"); "सकेगा" (can) is handled apart, like "होगा".
 _FUTURE_ENDINGS = ("एगा", "एगी", "एंगे", "एंगी", "एगें", "येगा", "येगी", "येंगे", "येंगी", "येगें",
