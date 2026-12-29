@@ -16,6 +16,7 @@ Read `docs/DECISIONS.md` first for the labels and rules.
 | `backend/checker.py` | `check_case()`: split -> label -> align answers to demands -> evidence + relevance check -> one retry for failed demands -> rules |
 | `backend/providers/base.py` | `Provider` interface and `ProviderError` |
 | `backend/providers/offline.py` | Rule-based checker (no AI). Baseline + keyless demo |
+| `backend/providers/offline_promises.py` | Offline rules for future verbs: does the sentence promise the work, refuse it ("नहीं कराई जाएगी") or claim it; which negations still promise ("देरी नहीं की जाएगी") |
 | `backend/providers/offline_answers.py` | Offline rules for information demands: does the sentence give the asked list, number, reason, time or state; is the information only said to be given |
 | `backend/providers/anthropic_llm.py` | Claude provider (official `anthropic` SDK) |
 | `backend/prompts.py` | Prompt text and JSON schemas for the Claude provider |

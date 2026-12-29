@@ -28,11 +28,11 @@ EN_N = 5  # English rationales reuse stock words ("the report says"), so 5 words
 CHECKED_FILES = ["backend/prompts.py", "backend/providers/offline.py", "backend/hindi_text.py", "backend/rules.py",
                  "backend/checker.py", "backend/schemas.py", "backend/providers/anthropic_llm.py",
                  "backend/hindi_core.py", "backend/hindi_claims.py", "backend/hindi_dates.py",
-                 "backend/providers/offline_answers.py"]
+                 "backend/providers/offline_answers.py", "backend/providers/offline_promises.py"]
 # The model's and the rules' instructions in English (checker.py sends an English retry hint;
 # schemas.py and anthropic_llm.py hold the field descriptions and calls sent to the model).
 EN_CHECKED_FILES = ["backend/prompts.py", "backend/providers/offline.py", "backend/checker.py",
-                    "backend/schemas.py", "backend/providers/anthropic_llm.py", "backend/providers/offline_answers.py"]
+                    "backend/schemas.py", "backend/providers/anthropic_llm.py", "backend/providers/offline_answers.py", "backend/providers/offline_promises.py"]
 EN_FIELDS = ("why", "notes", "title")  # English text in a case file (only "why" holds English today)
 
 # English 5-word phrases that may appear although only a test rationale has them, because a dev

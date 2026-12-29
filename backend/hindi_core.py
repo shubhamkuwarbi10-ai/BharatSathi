@@ -126,6 +126,17 @@ def _after_promises(piece: str) -> list[str]:
     return out + [piece[start:]]
 
 
+def clause_pieces(sentence: Optional[str]) -> list[str]:
+    """The sentence cut at every clause break (see _CLAUSE_BREAK), with nothing merged. Unlike clauses(),
+    a piece without a verb stays apart: "मरम्मत अभी पूर्ण नहीं, कराई जाएगी" gives two pieces."""
+    return _CLAUSE_BREAK.split(sentence or "")
+
+
+def is_finite(word: str) -> bool:
+    """A normalised finite verb or auxiliary ("है", "गई", "हुई", "होगा", "चुका" ...), see _FINITE."""
+    return word in _FINITE
+
+
 def clauses(sentence: Optional[str]) -> list[str]:
     """The sentence cut into clauses (see _CLAUSE_BREAK). A piece without a verb ("दिनांक ... तक,",
     "बुखार और") stays with the next piece, so a date or a subject is never cut off from its verb."""

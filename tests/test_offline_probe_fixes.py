@@ -3,7 +3,7 @@
 Every sentence here is invented for these tests (no probe or eval case text, no real people or places).
 Each block names the pattern: what the report does and the label the citizen must see. The last test
 checks the safety invariants on every case in this file. tests/test_no_test_leak.py checks that the new
-rule file (backend/providers/offline_answers.py) holds no held-out text.
+rule files (backend/providers/offline_answers.py, offline_promises.py) hold no held-out text.
 """
 import pytest
 
@@ -318,6 +318,97 @@ def test_rarer_spellings_of_the_future_are_promises_too(report):
     # The offline promise markers take their future verbs from hindi_core.FUTURE_VERBS, so these rarer
     # spellings (once missing from the markers) are a promise too, not "no action".
     assert offline("पुलिया की मरम्मत कराई जाए", report).label == "Promised later"
+
+
+@pytest.mark.parametrize("report", [
+    "पुलिया की मरम्मत नहीं कराई जाएगी",
+    "पुलिया की मरम्मत नहीं कराई जायगी",
+    "पुलिया का मरम्मत कार्य नहीं कराया जायेगा",
+    "पुलिया पर नए पत्थर नहीं लगाए जाएंगे",
+    "पुलिया पर नए पत्थर नहीं लगाए जावेगें",
+    "पुलिया की मरम्मत न कराई जाऐगी",
+    "पुलिया निजी भूमि पर होने के कारण उसकी मरम्मत विभाग द्वारा नहीं कराई जाएगी",
+    "पुलिया की मरम्मत का कार्य नहीं होगा",
+])
+def test_a_negated_future_is_no_promise(report):
+    # "will NOT be done" refuses the work: telling the citizen to wait for it would mislead them.
+    assert offline("पुलिया की मरम्मत कराई जाए", report).label == "Deflected"
+
+
+def test_a_negated_future_is_no_promise_for_an_information_demand_either():
+    d = offline("पुलिया की मरम्मत कब तक होगी, यह बताया जाए", "पुलिया की मरम्मत नहीं कराई जाएगी")
+    assert d.label == "Deflected"
+
+
+@pytest.mark.parametrize("report", [
+    "पुलिया की मरम्मत अभी नहीं हुई है, अगले माह करा दी जाएगी",
+    "पुलिया की मरम्मत अभी नहीं हो सकी है परन्तु अगले माह के अंत तक करा दी जायगी",
+    "पुलिया की मरम्मत नहीं हुई, कराई जाएगी",  # normalise() drops the comma: the clause is cut first
+    "पुलिया की मरम्मत अभी पूर्ण नहीं, कराई जाएगी",
+    "पुलिया की मरम्मत नहीं हुई कराई जाएगी",  # a finite verb after the "नहीं" takes it
+    "पुलिया के एक तरफ की मरम्मत करा दी गई है, दूसरी तरफ की मरम्मत नहीं हुई, कराई जाएगी",
+    "पुलिया की न सिर्फ मरम्मत होगी बल्कि नई रेलिंग भी लगेगी",  # "not only"
+    "पुलिया की मरम्मत में अब और देरी नहीं की जाएगी",  # a negated fault promises the work
+    "पुलिया की मरम्मत में कोई कमी नहीं रहने दी जाएगी",  # "won't let ... stay"
+])
+def test_a_negation_elsewhere_in_the_sentence_keeps_the_promise(report):
+    # A "नहीं" / "न" negates the future verb only in the verb's own clause, with nothing but fillers or a light
+    # verb between them (offline_promises._negation_before); a negated fault ("देरी नहीं") promises the work.
+    assert offline("पुलिया की मरम्मत कराई जाए", report).label == "Promised later"
+
+
+@pytest.mark.parametrize("demand, report", [
+    # The refusal is not a promise, but nothing else in the sentence may lift it either:
+    ("पुलिया की मरम्मत कब तक होगी, यह बताया जाए",  # a date is no answer to "when"
+     "पुलिया की मरम्मत दिनांक 15.04.2029 तक नहीं कराई जाएगी"),
+    ("पुलिया की मरम्मत कराई जाए",  # a state line ("सही दशा में") is the reason, not work done
+     "पुलिया सही दशा में पाई गई, अतः मरम्मत नहीं कराई जाएगी"),
+    ("नाली की सफाई कराई जाए",  # a claim about other work
+     "पुलिया की मरम्मत करा दी गई है तथा नाली की सफाई नहीं कराई जाएगी"),
+])
+def test_a_refused_future_stays_deflected(demand, report):
+    assert offline(demand, report).label == "Deflected"
+
+
+R = "पुलिया की मरम्मत कराई जाए"
+
+
+@pytest.mark.parametrize("demand, report", [
+    (R, "ऐसा नहीं है कि पुलिया की मरम्मत नहीं कराई जाएगी"),  # a denied refusal
+    (R, "पुलिया की मरम्मत का कार्य किसी भी दशा में नहीं रोका जाएगा"),  # "won't be stopped"
+    (R, "ग्रामीणों को पुलिया की मरम्मत के लिए अब इंतजार नहीं करना होगा"),  # "won't have to wait"
+    (R, "पुलिया की मरम्मत पूरी होने से पहले ठेकेदार को भुगतान नहीं किया जाएगा"),  # a condition
+    (R, "पुलिया का निर्माण नहीं, केवल मरम्मत कराई जाएगी"),  # the "केवल" clause is the demand
+    (R, "पुलिया की मरम्मत अभी नहीं कराई जाएगी, अगले माह कराई जाएगी"),  # put off, not refused
+    (R, "पुलिया की मरम्मत न केवल कराई जाएगी अपितु रेलिंग भी लगाई जाएगी"),
+    ("अवैध वसूली बंद कराई जाए", "अब किसी से अवैध वसूली नहीं की जाएगी"),  # the stop asked for
+    ("आवेदक का राशन कार्ड न काटा जाए", "आवेदक का राशन कार्ड नहीं काटा जाएगा"),  # the "not" asked for
+    ("नाली की सफाई कराई जाए",  # the refusal is about other work
+     "पुलिया की मरम्मत नहीं कराई जाएगी परंतु नाली की सफाई कराई जाएगी"),
+])
+def test_a_negation_that_promises_the_demand_is_promised_later(demand, report):
+    assert offline(demand, report).label == "Promised later"
+
+
+@pytest.mark.parametrize("demand, report", [
+    ("पुलिया का निर्माण कराया जाए", "पुलिया का निर्माण नहीं, केवल मरम्मत कराई जाएगी"),
+    ("अवैध खनन बंद कराया जाए", "अवैध खनन बंद नहीं कराया जाएगा"),
+    (R, "पुलिया की मरम्मत नहीं कराई जा सकेगी"),
+    (R, "पुलिया की मरम्मत कराया जाना संभव नहीं होगा"),
+    (R, "पुलिया की मरम्मत न तो इस वर्ष कराई जाएगी न ही अगले वर्ष"),
+    ("पुलिया की मरम्मत कब तक होगी, यह बताया जाए", "पुलिया की मरम्मत नहीं कराई जाएगी, पुलिया सही दशा में है"),
+])
+def test_a_refusal_of_the_demand_is_deflected(demand, report):
+    assert offline(demand, report).label == "Deflected"
+
+
+@pytest.mark.parametrize("report", [
+    "नाली की सफाई करा दी गई है, अब गली में जलभराव नहीं होगा",  # an assurance after the claim
+    "नाली की सफाई करा दी गई है तथा नया पाइप नहीं डाला जाएगा",  # a refusal of other work
+])
+def test_a_claim_of_the_demanded_work_outweighs_a_negated_future(report):
+    # The claim goes to Unverified (the citizen confirms); it never lifts the label to Addressed.
+    assert offline("नाली की सफाई कराई जाए", report).label == "Unverified"
 
 
 # ---------- safety invariants on every case above ----------

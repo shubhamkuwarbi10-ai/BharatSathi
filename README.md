@@ -252,8 +252,16 @@ The format is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules:
   ("A तथा B") is not read as a list; a reason given with "होने से" is missed; a plain "नहीं है"
   answer to a yes/no question is read as no answer; a conditional promise ("... के बाद कर दिया
   जायेगा", "नियमानुसार") is often read as Deflected; a future verb not in `hindi_core.FUTURE_VERBS`
-  ("लगेगा", "करवाएगा") is read as no action (Deflected); a negated future ("नहीं कराई जाएगी") is read
-  as a promise (Promised later); a synonym the lists lack ("कब्जा" /
+  ("लगेगा", "करवाएगा") is read as no action (Deflected). Negated futures (`offline_promises.py`)
+  still miss some forms: a refusal said with "मना" / "इनकार" and a negated state ("कोई हैंडपंप
+  स्थापित नहीं है") are read as work claims (Unverified); a denied promise ("ऐसा कोई निर्णय नहीं लिया
+  गया है"), an unsure one ("करेगा या नहीं, स्पष्ट नहीं") and an elliptical refusal ("मरम्मत होगी, नया
+  हैंडपंप नहीं") are read as promises; a refusal with a condition ("जब तक ... न हो जाए", "बिना ...
+  के") is read as a conditional promise; when a sentence both promises and refuses, the clause that
+  names more of the demand's words decides, and a pronoun ("उसे बदला नहीं जाएगा") names too few; a
+  refusal that answers a yes/no question ("क्या मरम्मत होगी"), a stop demand met by a plain negated
+  verb ("पेड़ नहीं काटे जाएंगे" for "कटाई रोकी जाए") and a refusal that promises other work in its
+  place ("मरम्मत नहीं ... अपितु नई पुलिया") are read as Deflected. A synonym the lists lack ("कब्जा" /
   "अतिक्रमण") gives a false "not mentioned"; a demand made only of place words and a verb
   ("सामुदायिक केंद्र बनवाया जाए") finds no report sentence. (Orders to do work, "निर्देशित /
   आदेशित / निर्देश दिए", are no longer read as work done.) All of these only change the check's

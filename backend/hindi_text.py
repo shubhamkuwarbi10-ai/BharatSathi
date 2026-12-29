@@ -16,7 +16,7 @@ from .hindi_core import _ends_promise, _last_words, normalise, same_word
 
 # Re-exported: rules.py, checker.py, the offline provider, eval/ and tests/ import these from here.
 from .hindi_claims import NOT_WORK_BEFORE, claims_partial_work, claims_work_done  # noqa: F401
-from .hindi_core import FUTURE_VERBS, SUFFIXES, clauses, quote_clauses, stem  # noqa: F401
+from .hindi_core import FUTURE_VERBS, SUFFIXES, clause_pieces, clauses, is_finite, quote_clauses, stem  # noqa: F401
 from .hindi_dates import is_future, is_vague_future, promise_date_kind, promised_date  # noqa: F401
 
 # ---------- report sentences ----------

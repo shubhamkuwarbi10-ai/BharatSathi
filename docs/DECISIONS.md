@@ -189,6 +189,33 @@ README for the numbers). Every rule moves a label away from Addressed unless it 
   no action (Deflected). (2026-12-29: nine rarer spellings were missing from the offline list, and two
   of them, "जाऐंगे" / "जाऐंगी", from the code rules too. No dev report uses any of them, so dev results
   did not change; unit tests cover each.)
+- A negated future refuses the work: "मरम्मत नहीं कराई जाएगी" is Deflected, not Promised later. The
+  offline rules are in `backend/providers/offline_promises.py`.
+  - **Scope.** The sentence is cut into clauses on the raw text (normalise() drops the comma of "मरम्मत
+    नहीं हुई, कराई जाएगी", a promise), then at dashes, brackets and केवल / बल्कि / अपितु. A "नहीं" / "न"
+    negates a future verb only in the verb's own clause, with nothing but fillers or a light verb
+    between them. A finite verb after the negation takes it ("नहीं हुई कराई जाएगी"), and "न केवल" is
+    "not only".
+  - **Negations that promise.** A negated fault ("देरी नहीं की जाएगी", "कमी नहीं रहने दी जाएगी"),
+    "won't be stopped" ("नहीं रोका जाएगा"), "won't have to" ("इंतजार नहीं करना होगा"), a denied refusal
+    ("ऐसा नहीं है कि ... नहीं कराई जाएगी"), the stop a demand asks for ("वसूली बंद कराई जाए" →
+    "वसूली नहीं की जाएगी") and the "not" a demand asks for ("न काटा जाए"). A refusal with a condition
+    ("भुगतान ... से पहले नहीं किया जाएगा") is a conditional promise.
+  - **Promise and refusal in one sentence.** The clause that names more of the demand's words decides; a
+    tie keeps the promise. A refusal followed by a time ("अभी नहीं ..., अगले माह कराई जाएगी") is a
+    delay. A refusal followed by a "केवल" clause ("निर्माण नहीं, केवल मरम्मत कराई जाएगी") promises the
+    "केवल" part only.
+  - **Claims.** A claim of the demanded work (at least 2 of its words, as in `rules.claim_on_subject`)
+    outweighs a refusal of other work and an assurance ("सफाई करा दी गई है, अब जलभराव नहीं होगा"): it
+    is Unverified, so the citizen confirms. Otherwise a refusal stays Deflected even when the sentence
+    has a date, a state line or a claim about other work; none of those may lift it.
+  - **Why.** Never move a label towards Addressed by mistake: every rescued negation goes to Promised
+    later or Unverified, never Addressed. Known misses are listed in the README.
+  - **History (2026-12-29).** A first version read 3 words back across commas and let a refusal fall
+    through to the date and claim rules. A second, clause-only version was safe but gave many wrong
+    Deflected labels. Probes caught both before any push. On 5,833 invented probe cases the final rules
+    move no label to Addressed; of the 386 with an expected label, 333 are right (158 before), 39 are
+    too weak and 14 are one step too strong. Dev eval results did not change.
 - A place or institution word alone (विद्यालय, पंचायत ...) does not tie a demand to a report sentence.
   "भवन" is not a place word, and a demand whose content words are all place words is matched normally.
 - A report is "unclear" only when it is not mainly Devanagari; a short report is checked normally.

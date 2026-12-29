@@ -12,9 +12,10 @@ from typing import Optional
 # Word matching (stopwords, synonyms, information words) is shared with the evidence check in
 # backend/hindi_text.py, and the suffix list and the future verbs are in backend/hindi_core.py: edit those
 # lists there.
-# Whether a sentence GIVES the asked information (a list, a reason, a state ...) is in offline_answers.py.
+# Whether a sentence GIVES the asked information (a list, a reason, a state ...) is in offline_answers.py,
+# and whether it promises or refuses the work (the promise words, negations) is in offline_promises.py.
 from ..evidence import find_sentence
-from ..hindi_text import FUTURE_VERBS, claims_partial_work, claims_work_done, clauses, same_word
+from ..hindi_text import claims_partial_work, claims_work_done, clauses, same_word
 from ..hindi_text import content_words as _content_words
 from ..hindi_text import demand_type  # also imported from here by tests
 from ..hindi_text import has_phrase as _has
@@ -26,6 +27,7 @@ from ..rules import (DEFLECTED_NEXT_STEP, UNVERIFIED_EXPLANATION, UNVERIFIED_NEX
 from ..schemas import FeedbackInput, FeedbackItem, LabelledDemand, LabelOutput
 from .base import Provider
 from .offline_answers import answers_question, says_info_given
+from .offline_promises import future_reading, speaks_of_future
 
 # ---------- keyword lists: edit these to change the rules ----------
 
@@ -51,8 +53,9 @@ OFFICE_WORDS = ("कार्यालय", "विभाग", "अधिका�
                 "उपजिलाधिकारी", "जिलाधिकारी", "तहसीलदार", "लेखपाल", "खंड", "उपखंड", "मुख्यालय", "निदेशालय",
                 "निगम", "प्राधिकरण", "शाखा", "समिति", "थाना", "थानाध्यक्ष", "आयोग", "पालिका", "परिषद", "पंचायत")
 # ...but a proposal or a demand sent UP for approval or money is a pending step, not a transfer
-# ("प्रस्ताव उच्चाधिकारियों को स्वीकृति हेतु भेजा गया है"). It is Promised later only when a PROMISE_MARKERS
-# word names the step (प्रस्ताव, स्वीकृति, बजट); otherwise ("आगणन ... को भेजा गया") it stays Deflected, no work.
+# ("प्रस्ताव उच्चाधिकारियों को स्वीकृति हेतु भेजा गया है"). It is Promised later only when a promise word
+# (offline_promises.PROMISE_MARKERS: प्रस्ताव, स्वीकृति, बजट) names the step; otherwise
+# ("आगणन ... को भेजा गया") it stays Deflected, no work.
 SENT_UP_WORDS = ("प्रस्ताव", "स्वीकृति", "अनुमोदन", "मांग", "आगणन", "बजट", "धनराशि")
 # The request was refused or the complaint called false. For an action demand that is
 # no answer (Deflected); for an information demand it can be the answer ("आवेदन निरस्त है").
@@ -63,19 +66,6 @@ GENERIC_MARKERS = ("आवश्यक कार्यवाही", "निय�
                    "अन्य बिंदुओं", "शेष बिंदुओं", "अन्य बिन्दुओं", "शेष बिन्दुओं")
 # Lines about "the other points"; with short generic lines, the quote for a demand the report never names.
 OTHER_POINTS = ("अन्य बिंदुओं", "शेष बिंदुओं", "अन्य बिन्दुओं", "शेष बिन्दुओं", "अन्य बिंदु", "शेष बिंदु")
-# Future, conditional or still-in-progress action. Bare "के उपरांत" and "सर्वे" are left out:
-# "निरीक्षण के उपरांत" is the past and "सर्वे सूची" is just a list name. The जा- / करे- future verbs
-# ("जाएगा", "जायेगा", "जावेगा", "जाऐगी" ...) are hindi_core.FUTURE_VERBS, the list the code rules use:
-# add a new spelling there. Other future verbs ("लगेगा", "करवाएगा") are read only by the code rules.
-PROMISE_MARKERS = ("प्रस्तावित", "प्रस्ताव", "बजट", "धनराशि उपलब्ध", "धनराशि प्राप्त", "स्वीकृति",
-                   "होने के उपरांत", "होने पर", "होते ही", "करने पर", *sorted(FUTURE_VERBS),
-                   "होगा", "होगी", "होंगे", "जाना है",
-                   "जा रहा है", "जा रही है", "जा रहे हैं", "प्रगति पर", "प्रचलित", "सर्वे के उपरांत",
-                   "सर्वे के बाद", "सर्वेक्षण के उपरांत", "शीघ्र", "यथाशीघ्र", "लंबित", "प्रक्रियाधीन",
-                   "विचाराधीन", "जाँचाधीन", "प्रतीक्षित", "कार्ययोजना", "चल रहा है", "चल रही है", "आगामी")
-# Sent for a test: the result is still to come ("मिट्टी का नमूना परीक्षण हेतु भेजा जा चुका है"), so a promise.
-_SENT_FOR_TEST = re.compile(r"(?<!\S)(?:जांच|परीक्षण|विश्लेषण) (?:हेतु|के लिए|के लिये)(?: \S+){0,5}? "
-                            r"(?:भेज|भेजा|भेजी|भेजे)(?!\S)")
 # The report claims the work is done (hindi_text.claims_work_done, which knows orders, informing and paper
 # work are not work), or says the problem is gone now. Never Addressed: the citizen must confirm it.
 # A state is read clause by clause, and not in a clause that only orders the work ("... खोलने हेतु
@@ -222,10 +212,6 @@ def _is_transfer(sentence: str) -> bool:
     return _has(sentence, DEFLECT_MARKERS) or _sent_to_office(sentence)
 
 
-def _is_promise(sentence: str) -> bool:
-    return _has(sentence, PROMISE_MARKERS) or bool(_SENT_FOR_TEST.search(normalise(sentence)))
-
-
 def _is_partial(sentence: str) -> bool:
     return claims_partial_work(sentence) or (_has(sentence, PARTIAL_MARKERS) and _says_done(sentence))
 
@@ -244,26 +230,30 @@ def _classify(demand: str, dtype: str, sentence: str) -> str:
         return "rejected"
     if _has(sentence, GENERIC_MARKERS):
         return "generic"
-    promised = _is_promise(sentence)
+    reading = future_reading(demand, sentence)  # "promise", "refusal", "claim" or ""
     if dtype == "information":
-        if promised:  # a vague future line ("तिथि नियमानुसार निर्धारित की जाएगी") does not give the information
+        if reading == "promise":  # a vague future line ("तिथि नियमानुसार निर्धारित की जाएगी") does not give the information
             return "info_missing" if _has(sentence, VAGUE_MARKERS) else "later"
-        if claims_work_done(sentence):  # a work claim answers a question about work only if the citizen agrees
+        if reading == "refusal":  # a date or a state next to the refusal must not make it "answered"
+            return "no_action"
+        if reading == "claim" or claims_work_done(sentence):  # a work claim answers only if the citizen agrees
             return "done_claim"
         if answers_question(demand, sentence):  # part done ("आंशिक"): the checker keeps it from Addressed
             return "answered"
         return "info_claimed" if says_info_given(sentence) else "info_missing"
-    if promised:
+    if reading == "promise":
         return "later"
+    if reading == "refusal":  # a state line or a claim about other work must not lift it to Unverified
+        return "no_action"
     if _is_partial(sentence):  # part done and the rest not even promised: the weakest part decides
         return "partial"
-    return "done_claim" if _says_done(sentence) else "no_action"
+    return "done_claim" if reading == "claim" or _says_done(sentence) else "no_action"
 
 
 def _has_any_marker(sentence: str) -> bool:
     """Does the sentence say anything about action (a transfer, refusal, promise, claim ...)?"""
     return (_is_transfer(sentence) or _has(sentence, REJECT_MARKERS) or _has(sentence, GENERIC_MARKERS)
-            or _is_promise(sentence) or _says_done(sentence) or _is_partial(sentence))
+            or speaks_of_future(sentence) or _says_done(sentence) or _is_partial(sentence))
 
 
 def _relevant_part(sentence: str, demand: str, other_demands: list[str]) -> str:
