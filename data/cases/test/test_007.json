@@ -1,0 +1,21 @@
+{
+  "id": "test_007",
+  "synthetic": true,
+  "split": "test",
+  "title": "माइनर में पानी नहीं और टूटी पुलिया",
+  "department": "सिंचाई एवं जल संसाधन विभाग",
+  "patterns": ["partial_work", "generic_closure", "info_given"],
+  "complaint": "हमारे गाँव पिपरिया घाट के पास से निकलने वाली माइनर नहर में इस बार रबी की सिंचाई के समय पानी नहीं पहुँचा, क्योंकि पूरी माइनर सिल्ट से भरी है। माइनर की पूरी सिल्ट सफाई कराई जाए। गाँव के रास्ते पर माइनर के ऊपर बनी पुलिया टूट गई है, उसकी मरम्मत कराई जाए। हमें बताया जाए कि माइनर में पानी किस तारीख से छोड़ा जाएगा।",
+  "report": "प्रकरण की जाँच सहायक अभियंता एवं अवर अभियंता, सिंचाई खंड द्वारा संयुक्त रूप से की गई। स्थलीय निरीक्षण में पाया गया कि माइनर में सिल्ट जमा होने के कारण टेल तक पानी नहीं पहुँच रहा था। माइनर के प्रारंभिक ढाई किलोमीटर भाग में सिल्ट सफाई करा दी गई है तथा शेष भाग में सफाई का कार्य प्रगति पर है। क्षतिग्रस्त पुलिया के संबंध में शिकायतकर्ता को वस्तुस्थिति से अवगत करा दिया गया है। रोस्टर के अनुसार इस माइनर में पानी दिनांक 05.01.2027 से छोड़ा जाएगा। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "माइनर की पूरी सिल्ट सफाई कराई जाए", "type": "action", "label": "Promised later",
+     "quote": "शेष भाग में सफाई का कार्य प्रगति पर है",
+     "why": "Part is claimed cleaned but the rest is still in progress; the weakest part (Promised later) decides."},
+    {"demand_hi": "माइनर पर बनी टूटी पुलिया की मरम्मत", "type": "action", "label": "Deflected",
+     "quote": "क्षतिग्रस्त पुलिया के संबंध में शिकायतकर्ता को वस्तुस्थिति से अवगत करा दिया गया है",
+     "why": "Names the culvert but only says the complainant was 'informed of the situation'; no repair is claimed, promised or explained."},
+    {"demand_hi": "माइनर में पानी किस तारीख से छोड़ा जाएगा, बताया जाए", "type": "information", "label": "Addressed",
+     "quote": "इस माइनर में पानी दिनांक 05.01.2027 से छोड़ा जाएगा",
+     "why": "Information demand: the asked release date is given directly, so a future date here is a complete answer, not a promise."}
+  ]
+}

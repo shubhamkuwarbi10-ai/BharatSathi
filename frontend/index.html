@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <!-- The phone's own address bar takes the white of the top bar (css/base.css --paper). -->
+  <meta name="theme-color" content="#FFFFFF">
+  <title>भारतसाथी · BharatSathi</title>
+  <!-- Empty icon: stops the browser asking the server for /favicon.ico. -->
+  <link rel="icon" href="data:,">
+  <!-- Relative paths: FastAPI serves this folder at "/". No CDN and no web fonts, so the page
+       also works without internet. js/app.js is a module: it loads the other files itself. -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/stamps.css">
+  <link rel="stylesheet" href="css/frame.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/listen.css">
+  <link rel="stylesheet" href="css/scene.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- How far down the page the reader is: a thin saffron line along the top edge, full at the
+       end of the page (js/scroll-story.js). Decoration; hidden when the page fits one screen. -->
+  <div id="page-progress" class="page-progress" aria-hidden="true" hidden></div>
+  <!-- Behind the whole page on Home, with motion on only: the pale tint of the section in the
+       middle of the screen, cross-fading to the next one, and a faint glow that drifts as the
+       page scrolls (css/motion.css, js/scroll-story.js). Decoration. -->
+  <div id="page-wash" class="page-wash" aria-hidden="true"></div>
+  <!-- Top bar, the same on every screen: back and home always in the same two corners.
+       The icons here are drawn the same way as js/icons.js (square line ends, sharp joins). -->
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a id="nav-back" class="topbar-btn" href="#/" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 12H5M11 5l-7 7 7 7"/></svg><span>पीछे</span>
+      </a>
+      <span class="topbar-name">भारतसाथी</span>
+      <a id="nav-home" class="topbar-btn" href="#/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>होम</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Trust line on every screen except Home (Home shows it as a bigger card). Scoped to the
+       portal and the department: in Claude mode the text does go to an AI service, and the fold
+       says so (js/app.js shows #trust-ai). -->
+  <details id="trust" class="trust" hidden>
+    <summary class="wrap">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <span>सरकारी ऐप नहीं · सरकारी पोर्टल या विभाग को कुछ नहीं भेजता</span>
+    </summary>
+    <div class="wrap trust-more">
+      <p>यह सरकारी ऐप नहीं है और किसी पोर्टल पर कुछ नहीं भेजता। यह नई शिकायत दर्ज नहीं करता। उदाहरण के मामले काल्पनिक हैं।</p>
+      <p id="trust-ai" hidden>जाँच के लिए पाठ AI सेवा (Claude) को जाता है।</p>
+    </div>
+  </details>
+
+  <!-- js/app.js draws one screen inside <main>. -->
+  <main id="app" class="wrap">
+    <p class="loading">लोड हो रहा है…</p>
+    <noscript><p class="msg msg-error">यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें।</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <!-- Kept word for word as a backup; it is no longer the only place this is said. -->
+      <p>यह सरकारी ऐप नहीं है और किसी पोर्टल पर कुछ नहीं भेजता। उदाहरण के मामले काल्पनिक हैं।</p>
+    </div>
+  </footer>
+
+  <!-- Short messages such as "no Hindi voice". aria-live makes screen readers read them out. -->
+  <div id="status" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

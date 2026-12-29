@@ -1,0 +1,24 @@
+{
+  "id": "dev_012",
+  "synthetic": true,
+  "split": "dev",
+  "title": "नया बिजली कनेक्शन और कम वोल्टेज",
+  "department": "विद्युत वितरण निगम",
+  "patterns": ["firm_date", "info_given", "not_mentioned", "conditional"],
+  "complaint": "मैंने तीन महीने पहले ग्राम लखनापुर में घर के लिए नए बिजली कनेक्शन का ऑनलाइन आवेदन किया था, अब तक कनेक्शन नहीं मिला, जल्दी कनेक्शन दिया जाए। मेरे आवेदन की अभी क्या स्थिति है, यह बताया जाए। कनेक्शन के नाम पर गाँव के लाइनमैन ने अलग से पैसे माँगे, इसकी जाँच की जाए। पूरे गाँव में शाम को वोल्टेज इतना कम रहता है कि पंखा भी नहीं चलता, इसका समाधान किया जाए।",
+  "report": "प्रकरण की जाँच उपखंड अधिकारी, विद्युत वितरण उपखंड द्वारा की गई। शिकायतकर्ता का नवीन संयोजन हेतु आवेदन स्वीकृत हो चुका है तथा मीटर आवंटन की प्रक्रिया पूर्ण है। शिकायतकर्ता को संयोजन दिनांक 10.01.2027 तक निर्गत कर दिया जाएगा। ग्राम में लो-वोल्टेज की समस्या के समाधान हेतु 63 केवीए के अतिरिक्त परिवर्तक की स्थापना का प्रस्ताव उच्चाधिकारियों को स्वीकृति हेतु भेजा गया है, स्वीकृति प्राप्त होने पर कार्य कराया जाएगा। प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "नया बिजली कनेक्शन देना", "type": "action", "label": "Promised later",
+     "quote": "संयोजन दिनांक 10.01.2027 तक निर्गत कर दिया जाएगा",
+     "why": "The connection is promised by a future date, so it has not been given yet."},
+    {"demand_hi": "कनेक्शन आवेदन की अभी की स्थिति", "type": "information", "label": "Addressed",
+     "quote": "नवीन संयोजन हेतु आवेदन स्वीकृत हो चुका है",
+     "why": "The report states the current status asked for: the application is approved."},
+    {"demand_hi": "लाइनमैन द्वारा अलग से पैसे माँगने की जाँच", "type": "action", "label": "Deflected",
+     "quote": null,
+     "why": "The report never mentions the complaint that the lineman asked for money."},
+    {"demand_hi": "गाँव में कम वोल्टेज की समस्या का समाधान", "type": "action", "label": "Promised later",
+     "quote": "स्वीकृति प्राप्त होने पर कार्य कराया जाएगा",
+     "why": "Work will happen only if the proposal is approved, a conditional future action."}
+  ]
+}

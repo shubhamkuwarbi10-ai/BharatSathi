@@ -1,0 +1,21 @@
+{
+  "id": "dev_002",
+  "synthetic": true,
+  "split": "dev",
+  "title": "टूटी सड़क और पुलिया",
+  "department": "लोक निर्माण विभाग",
+  "patterns": ["partial_work", "out_of_jurisdiction", "info_partial"],
+  "complaint": "ग्राम सेमरहा कलां से मुख्य मार्ग तक जाने वाली सड़क पूरी तरह गड्ढों में बदल गई है, बरसात में पैदल चलना भी मुश्किल हो जाता है। इस सड़क की मरम्मत करवाई जाए। गाँव के बाहर नाले पर बनी पुलिया टूट गई है, उसे नया बनवाया जाए। साथ ही बताया जाए कि इस सड़क की मरम्मत के लिए कितनी धनराशि मंजूर हुई है।",
+  "report": "प्रकरण की जाँच सहायक अभियंता एवं अवर अभियंता, लोक निर्माण विभाग (प्रांतीय खंड) द्वारा की गई। स्थलीय निरीक्षण में पाया गया कि मार्ग की कुल लंबाई 2.4 किमी है, जिसमें से प्रथम 1.0 किमी भाग में गड्ढा मुक्ति का कार्य करा दिया गया है तथा शेष भाग में कार्य प्रगति पर है। मार्ग के अनुरक्षण हेतु नियमानुसार धनराशि स्वीकृत है। ग्राम के बाहर नाले पर स्थित पुलिया ग्रामीण अभियंत्रण विभाग द्वारा निर्मित है तथा इस विभाग के अधिकार क्षेत्र में नहीं आती है। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "सड़क के गड्ढों की मरम्मत", "type": "action", "label": "Promised later",
+     "quote": "शेष भाग में कार्य प्रगति पर है",
+     "why": "Only the first 1 km is claimed done and the rest is still in progress; the weakest part decides."},
+    {"demand_hi": "टूटी पुलिया का नया निर्माण", "type": "action", "label": "Deflected",
+     "quote": "इस विभाग के अधिकार क्षेत्र में नहीं आती है",
+     "why": "The office says the culvert is outside its jurisdiction and takes no action on it."},
+    {"demand_hi": "सड़क मरम्मत के लिए कितनी धनराशि मंजूर हुई", "type": "information", "label": "Deflected",
+     "quote": "मार्ग के अनुरक्षण हेतु नियमानुसार धनराशि स्वीकृत है",
+     "why": "The report repeats the keywords but never states the sanctioned amount that was asked for."}
+  ]
+}

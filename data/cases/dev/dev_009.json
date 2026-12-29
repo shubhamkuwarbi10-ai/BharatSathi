@@ -1,0 +1,24 @@
+{
+  "id": "dev_009",
+  "synthetic": true,
+  "split": "dev",
+  "title": "विद्यालय में मध्याह्न भोजन और चारदीवारी",
+  "department": "बेसिक शिक्षा",
+  "patterns": ["claim_done", "conditional", "not_mentioned", "info_given"],
+  "complaint": "ग्राम गुलरिहा के प्राथमिक विद्यालय में बच्चों को मध्याह्न भोजन रोज़ नहीं मिलता, हफ्ते में दो-तीन दिन ही बनता है, इसे नियमित कराया जाए। विद्यालय की चारदीवारी टूटी है जिससे जानवर अंदर घुस आते हैं, चारदीवारी बनवाई जाए। एक अध्यापक महीने में कुछ ही दिन आते हैं, उन पर कार्रवाई हो। यह भी बताया जाए कि विद्यालय में कुल कितने अध्यापक तैनात हैं।",
+  "report": "खंड शिक्षा अधिकारी द्वारा दिनांक 16.12.2026 को विद्यालय का औचक निरीक्षण किया गया। निरीक्षण के समय विद्यालय में मध्याह्न भोजन मेन्यू के अनुसार बनता एवं वितरित होता पाया गया। विद्यालय की चारदीवारी का निर्माण ऑपरेशन कायाकल्प के अंतर्गत प्रस्तावित है, ग्राम पंचायत से धनराशि प्राप्त होने पर कार्य कराया जाएगा। विद्यालय में प्रधानाध्यापक सहित कुल 3 अध्यापक तैनात हैं। उक्त आख्या के आधार पर प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "मध्याह्न भोजन नियमित रूप से मिलना", "type": "action", "label": "Unverified",
+     "quote": "मध्याह्न भोजन मेन्यू के अनुसार बनता एवं वितरित होता पाया गया",
+     "why": "The report claims the meal was served on one inspection day; regular supply is not confirmed by the citizen."},
+    {"demand_hi": "विद्यालय की टूटी चारदीवारी बनवाना", "type": "action", "label": "Promised later",
+     "quote": "ग्राम पंचायत से धनराशि प्राप्त होने पर कार्य कराया जाएगा",
+     "why": "The wall is only proposed and depends on funds from the gram panchayat."},
+    {"demand_hi": "अनुपस्थित रहने वाले अध्यापक पर कार्रवाई", "type": "action", "label": "Deflected",
+     "quote": null,
+     "why": "The report never mentions the absent teacher; the teacher-count sentence answers a different demand."},
+    {"demand_hi": "विद्यालय में कुल कितने अध्यापक तैनात हैं", "type": "information", "label": "Addressed",
+     "quote": "प्रधानाध्यापक सहित कुल 3 अध्यापक तैनात हैं",
+     "why": "The report gives the exact number of teachers asked for."}
+  ]
+}

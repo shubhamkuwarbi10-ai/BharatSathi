@@ -1,0 +1,21 @@
+{
+  "id": "dev_013",
+  "synthetic": true,
+  "split": "dev",
+  "title": "सामुदायिक शौचालय और गली में इंटरलॉकिंग",
+  "department": "पंचायती राज",
+  "patterns": ["claim_done", "conditional", "info_partial"],
+  "complaint": "ग्राम बाँसगढ़ी का सामुदायिक शौचालय ज़्यादातर दिन ताले में बंद रहता है, इसे रोज़ खुलवाया जाए। हमारी बस्ती की गली कच्ची है और बरसात में कीचड़ भर जाता है, यहाँ इंटरलॉकिंग करवाई जाए। पिछले साल ग्राम पंचायत ने कौन-कौन से काम कराए और किस काम पर कितना पैसा खर्च हुआ, इसकी सूची दी जाए।",
+  "report": "खंड विकास अधिकारी के निर्देश पर सहायक विकास अधिकारी (पंचायत) द्वारा प्रकरण की जाँच की गई। सामुदायिक शौचालय की केयरटेकर को शौचालय प्रतिदिन खोलने हेतु निर्देशित कर दिया गया है तथा शौचालय वर्तमान में क्रियाशील है। बस्ती की गली में इंटरलॉकिंग का कार्य राज्य वित्त आयोग की आगामी वार्षिक कार्ययोजना में प्रस्तावित किया जाएगा। ग्राम पंचायत द्वारा कराए गए कार्यों का विवरण ई-ग्रामस्वराज पोर्टल पर उपलब्ध है। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "सामुदायिक शौचालय रोज़ खुलवाना", "type": "action", "label": "Unverified",
+     "quote": "शौचालय प्रतिदिन खोलने हेतु निर्देशित कर दिया गया है तथा शौचालय वर्तमान में क्रियाशील है",
+     "why": "The report claims the caretaker was instructed and the toilet works; the citizen must confirm it opens daily."},
+    {"demand_hi": "बस्ती की कच्ची गली में इंटरलॉकिंग", "type": "action", "label": "Promised later",
+     "quote": "आगामी वार्षिक कार्ययोजना में प्रस्तावित किया जाएगा",
+     "why": "The work will only be proposed in a future plan, so it depends on later approval."},
+    {"demand_hi": "पिछले साल के कामों और खर्च की सूची", "type": "information", "label": "Deflected",
+     "quote": "कार्यों का विवरण ई-ग्रामस्वराज पोर्टल पर उपलब्ध है",
+     "why": "The asked list of works and spending is not given; the citizen is pointed to a portal instead."}
+  ]
+}

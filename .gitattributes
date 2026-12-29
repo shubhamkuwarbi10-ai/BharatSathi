@@ -1,0 +1,8 @@
+# Every text file stays LF on commit and checkout, also where git has core.autocrlf=true (Windows).
+* text=auto eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.wav binary
+*.onnx binary

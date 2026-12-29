@@ -1,0 +1,29 @@
+/* The 3D report sheet on Home and the checking screen (js/scene3d.js, js/scene-still.js).
+   The figure has a fixed height, and the still picture and the live canvas both fill it exactly,
+   so swapping one for the other never moves the page. Square: no border radius anywhere. */
+
+/* :where() keeps this at zero weight: only the browser's own figure margin is removed, so a
+   container's spacing rules (.stack gaps, the wait panel's edge-to-edge margins) still apply. */
+:where(.scene) { margin: 0; }
+
+.scene {
+  position: relative; display: block; width: 100%; height: 168px;
+  overflow: hidden; border-radius: 0;
+}
+.scene > .scene-still, .scene > .scene-canvas {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+}
+
+/* Home: taller where there is room. The checking screen's scene sits on its own tint band
+   (frame.css gives the wait panel its edge-to-edge margins), so it is the same on paper or board.
+   The photo wait on Step 2 has no scene (frame.js waitPanel scene: false). */
+@media (min-width: 640px) { .scene--home { height: 200px; } }
+.scene--checking { height: 140px; }
+
+/* Short screens: the main button must stay in the first screen (390x844 and 360x640), so the scene
+   shrinks, and on very short screens it goes (display:none also means three.js is never loaded:
+   the figure never comes into view). These come last so they win over the width rule above.
+   88px between 561 and 620: at 120px the button was cut off at 360x561 and 320x568. */
+@media (max-height: 700px) { .scene--home { height: 120px; } }
+@media (max-height: 620px) { .scene--home { height: 88px; } }
+@media (max-height: 560px) { .scene--home { display: none; } }

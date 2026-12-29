@@ -1,0 +1,169 @@
+/* Styles that belong to one screen only. Shared pieces are in base.css and frame.css. */
+
+/* Home (#/) has its own file: css/home.css. */
+
+/* ---------- Step 2 · रिपोर्ट (report.js, report-photo.js) ---------- */
+.report-photo { display: flex; flex-direction: column; gap: 12px; }
+/* Empty holders take no gap. The message box is left out: it must stay in the accessibility tree. */
+.report-photo > div:empty:not(.msg) { display: none; }
+.report-photo > .msg:empty { margin-top: -12px; }
+
+/* The photo button: a <label> over a visually hidden file input. */
+.report-pick-box > * + * { margin-top: 8px; }
+label.report-pick { justify-content: flex-start; gap: 12px; min-height: 64px; text-align: left; }
+label.report-pick > .icon { width: 1.6em; height: 1.6em; }
+.report-pick-text { display: flex; flex-direction: column; line-height: 1.4; }
+.report-pick-sub { font-size: 0.88rem; font-weight: 400; color: var(--ink-2); }
+/* Keyboard focus on the hidden input shows on the visible label (class set by JS: old phones lack :has()). */
+.report-photo-focus label[for="report-photo"] { outline: 3px solid var(--ink); outline-offset: 3px; }
+.report-photo-busy label[for="report-photo"] { opacity: 0.6; cursor: progress; }
+
+/* Three photo tips with pictures. Display only: flat tiles with no shadow, so they do not look tappable. */
+.report-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.report-tips li {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+  border: 1px solid var(--line); background: var(--paper-2);
+  font-size: 0.85rem; line-height: 1.35; text-align: center;
+}
+.report-tips .icon { width: 1.5em; height: 1.5em; }
+
+/* "या लिखकर / चिपकाकर" between two lines. */
+.report-or { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink-2); }
+.report-or::before, .report-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+/* The compact wait panel while a photo is read (a waitPanel with the spinner, no 3D sheet). */
+.report-reading { padding: 12px 12px 14px; gap: 6px; }
+.report-reading .wait-title { font-size: 1rem; }
+
+/* The amber check panel after a photo was read. */
+.report-check {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border: 2px solid var(--amber-line); background: var(--amber-bg); box-shadow: var(--shadow);
+}
+.report-check-title { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; color: var(--amber); }
+.report-check-title .icon { margin-top: 0.2em; }
+.report-check-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.report-check-side { flex: 1 1 11em; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.report-thumb {
+  position: relative; flex: 0 0 auto; width: 72px; padding: 0;
+  border: 2px solid var(--ink); border-radius: 0; background: var(--paper); cursor: zoom-in;
+}
+.report-thumb img { display: block; width: 100%; height: 96px; object-fit: cover; }
+.report-thumb[aria-pressed="true"] { flex-basis: 100%; width: 100%; cursor: zoom-out; }
+.report-thumb[aria-pressed="true"] img { height: auto; max-height: 80vh; object-fit: contain; }
+.report-again { align-self: flex-start; }
+
+/* Where the text goes (Claude mode, or when the server did not say): on the trust strip's tint. */
+.report-ai { padding: 10px 12px; background: var(--saffron-tint); border: 1px solid var(--line); color: var(--ink); }
+
+/* ---------- Step 3 · the demand list (demands.js) ---------- */
+/* One paper sheet; each demand on its own line, a numbered square at the start. */
+.list-rows { margin: 0; padding: 0; list-style: none; }
+.list-row {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 10px 14px;
+  font-size: 1.05rem; line-height: 1.45;
+}
+.list-row + .list-row { border-top: 1px solid var(--line); }
+.list-num {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border: 2px solid var(--ink); /* the same square as the step bar's */
+  font-size: 0.85rem; font-weight: 800;
+}
+.list-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* "बताया" / "बाकी": icon + word in coloured text. Deliberately NOT a stamp (no frame). */
+.list-mark { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 0.92rem; font-weight: 700; }
+.list-mark .icon { width: 1.05em; height: 1.05em; }
+.list-mark--done { color: var(--blue); } /* answered, not solved: never green (see frame.css .dot-done) */
+.list-mark--todo { color: var(--ink-2); }
+/* A phone: the mark goes under the words, so the words get the row's width (7 lines -> 5 at 360px). */
+@media (max-width: 480px) {
+  .list-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: start; }
+  .list-mark { grid-column: 2; }
+}
+
+/* ---------- Step 3 · one demand (js/screens/demand.js) ---------- */
+/* The report's side (small label, check stamp, evidence) is kept tight so the three answers fit high on the screen. */
+.demand-report > * + * { margin-top: 8px; }
+.demand-label { font-size: 0.9rem; font-weight: 700; line-height: 1.4; color: var(--saffron-ink); }
+.demand-muted { color: var(--ink-2); }
+/* "अब आप बताइए": a section heading of its own, with an ink line on both sides, so the report's
+   side and the citizen's side read as two sections. */
+.demand-divider { display: flex; align-items: center; gap: 12px; padding-top: 10px; font-size: 1.3rem; font-weight: 800; }
+.demand-divider::before, .demand-divider::after { content: ""; flex: 1; border-top: 2px solid var(--ink); }
+.demand-question { margin: 0; padding: 0; border: 0; min-width: 0; }
+.demand-question > legend { padding: 0 0 10px; font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+.demand-answers { display: flex; flex-direction: column; gap: 8px; }
+/* Answer buttons: square paper keys. The coloured frame and icon show before pressing; pressed =
+   filled, paper text, "आपका जवाब" after a small square, and a second frame around it. */
+.demand-answer {
+  --demand-c: var(--grey);
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--main); padding: 6px 16px;
+  border: 2px solid var(--demand-c); border-radius: 0; background: var(--paper); color: var(--demand-c);
+  font: inherit; font-size: 1.05rem; font-weight: 700; line-height: 1.3; text-align: start; cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.demand-answer--yes { --demand-c: var(--green); }
+.demand-answer--no { --demand-c: var(--darkred); }
+.demand-answer--unknown { --demand-c: var(--grey); }
+.demand-answer .icon { width: 1.4em; height: 1.4em; stroke-width: 2.6; }
+.demand-answer-text { flex: 1; }
+.demand-chosen { display: none; font-size: 0.85rem; white-space: nowrap; }
+/* A drawn square, not a bullet character (no unicode glyphs as icons, and no round marks). */
+.demand-chosen::before {
+  content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em;
+  background: currentColor; vertical-align: 0.05em;
+}
+.demand-answer[aria-pressed="true"] {
+  background: var(--demand-c); color: var(--paper);
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--demand-c);
+}
+.demand-answer[aria-pressed="true"] .demand-chosen { display: inline; }
+.demand-answer[aria-pressed="false"]:hover { background: var(--paper-2); }
+.demand-answer:disabled { cursor: progress; opacity: 0.8; }
+/* rows="3" sets the height (base.css gives every textarea min-height 8em). */
+.demand-note { min-height: 0; resize: vertical; }
+.demand-stays { text-align: center; }
+
+/* ---------- Step 4 · नतीजा (screens/result.js) ---------- */
+.result-status { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.result-status-label { font-weight: 700; color: var(--ink-2); }
+.result-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.result-row { overflow-wrap: anywhere; }
+.result-row > * + * { margin-top: 10px; }
+/* The final stamp and "आपने कहा: ..." side by side, wrapping on a narrow phone. */
+.result-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.result-said { font-size: 0.95rem; color: var(--ink); white-space: pre-wrap; }
+/* Wrapper so the small "बदलें" outline button keeps its own width (btn-outline is display:flex). */
+.result-actions { display: flex; justify-content: flex-end; }
+
+/* ---------- Step 5 · फ़ीडबैक: the "आखिरी काम" guide after copying ---------- */
+/* A plain paper sheet: a heavy ink frame means "chosen to hear" only (css/listen.css). */
+.feedback-job { padding: 14px 16px 16px; background: var(--paper); border: 1px solid var(--edge); box-shadow: var(--shadow); }
+.feedback-job > * + * { margin-top: 10px; }
+/* Numbered ink squares. role="list" (set in JS) keeps list semantics for VoiceOver despite list-style: none. */
+.feedback-steps { margin: 0; padding: 0; list-style: none; counter-reset: feedback-step; }
+.feedback-steps > li { position: relative; min-height: 28px; padding-left: 40px; counter-increment: feedback-step; }
+.feedback-steps > li + li { margin-top: 10px; }
+.feedback-steps > li::before {
+  content: counter(feedback-step); position: absolute; left: 0; top: 0.1em;
+  display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  background: var(--ink); color: var(--paper); font-size: 0.85rem; font-weight: 800; line-height: 1;
+}
+.feedback-help { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+.feedback-help .icon { margin-top: 0.2em; }
+/* Display-only checklist: an ink box with a tick = the app knows it happened; an empty box = still
+   to do. Ink, not green: green belongs to the citizen's हाँ only. */
+.feedback-checklist { margin: 0; padding: 12px 16px; list-style: none; }
+.feedback-checklist > li { display: flex; align-items: center; gap: 10px; }
+.feedback-checklist > li + li { margin-top: 8px; }
+.feedback-box {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border: 2px solid var(--ink); background: var(--ink); color: var(--paper);
+}
+.feedback-box .icon { width: 16px; height: 16px; stroke-width: 3; }
+.feedback-todo { font-weight: 700; }
+.feedback-todo .feedback-box { border-color: var(--ink-2); background: var(--paper); }
+/* "Nothing was sent": the trust strip's tint and ink line. */
+.feedback-final { padding: 10px 14px; background: var(--saffron-tint); border: 1px solid var(--line); font-weight: 600; }

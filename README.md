@@ -1,0 +1,285 @@
+# BharatSathi (भारतसाथी)
+
+Team Avengers, Graphic Era Hill University (Bhimtal). Hack UP 2026, Track 1: AI for Bharat & Vernacular Tech.
+
+A citizen pastes their grievance (Jansunwai / 1076) and the official Hindi disposal report.
+BharatSathi splits the complaint into separate demands, labels each one with an exact quote
+from the report, explains the result in simple Hindi (text and read-aloud audio), lets the
+citizen say what really happened, and drafts Hindi feedback that **the citizen submits on
+the portal themselves**. The app never submits to or scrapes any government portal.
+
+Status: working prototype. All cases in this repo are **synthetic**.
+
+- Labels, rules and defaults: [docs/DECISIONS.md](docs/DECISIONS.md) (confirmed by the team on 2026-12-28)
+- Files, API and data formats: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Setup (Windows, PowerShell)
+
+Needs Python 3.10 or newer (tested on 3.12). If this folder is synced by OneDrive, read the
+OneDrive note below before you put a key into `.env`.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Without a key the app runs with the **offline rule-based checker** (no AI). Everything works
+except reading a report from a photo.
+
+To use Claude, sign in or set a key. Never paste a key into a chat or commit it (`.env` is in
+`.gitignore`).
+
+```text
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+`.env` settings: `LLM_PROVIDER` (`auto` = Claude if `ANTHROPIC_API_KEY` is set, else offline;
+after `ant auth login` set `LLM_PROVIDER=anthropic`), `LLM_MODEL` (default `claude-opus-5-6`),
+`LLM_EFFORT` (default `medium`).
+
+**If this folder is synced by OneDrive** (or Google Drive, Dropbox), a key written into `.env` here
+is uploaded too, and so is `bharatsathi.db`. Prefer `ant auth login` (its credential is stored in your user profile,
+outside this folder) or a user-level `ANTHROPIC_API_KEY` environment variable, and keep the
+project outside the synced folder before any real complaint is typed into the app.
+
+Note: Claude Opus 5.6 needs 30-day data retention. If your organisation uses zero data
+retention, set `LLM_MODEL=claude-opus-5-5`. The Claude provider turns on the server-side
+refusal fallback (`fallbacks="default"`), so a refused request is retried on a fallback model.
+
+If the folder is synced, the `.venv` folder is synced too. That is slow but harmless; you can exclude it.
+
+## Run
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.seed --reset
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+```
+
+Open http://localhost:8000. `backend.seed` loads 5 synthetic dev cases (`--limit 0` loads all,
+`--reset` deletes all cases first). After pulling a new version, seed again with `--reset`: stored
+cases keep the texts of the version that checked them.
+
+A case shows "समाधान हुआ" only after the citizen says हाँ on every demand; until then it shows
+"जवाब मिला" (see `docs/DECISIONS.md`, Case status).
+
+The screens follow one path of 5 steps: 1 शिकायत (paste the complaint) · 2 रिपोर्ट (paste the report
+or read it from a photo) · 3 माँगें (one demand per screen: the report's words and your answer) ·
+4 नतीजा · 5 फ़ीडबैक (copy it and paste it on the portal yourself). The design and its open
+questions are in `docs/DECISIONS.md` (UI redesign); the look is in `DESIGN.md`.
+
+To hear a part of a screen: tap it (it gets an ink frame and a "चुना" tab), then press सुनें in the
+bar at the top. With nothing chosen, सुनें says how to choose and names the parts of the page.
+The voice is the Piper Hindi voice when it is set up (next section), else the device's own Hindi
+voice.
+
+## Hindi voice (Piper, optional)
+
+Piper is an open-source text-to-speech engine that runs on the app's own server, with no online
+service. It sounds smoother than most device voices. Without it the app uses the device's Hindi
+voice, as before. Why the server and not the browser: see `docs/DECISIONS.md` (Light theme,
+feature sections and the Piper voice).
+
+You need two downloads. Read the licences first:
+
+| What | Where from | Size | Licence |
+|---|---|---|---|
+| `piper-tts` 1.9.3 (engine) | PyPI | 34.8 MB (Windows wheel) | GPL-3.0-or-later |
+| `hi_IN-priyamvada-medium.onnx` and `hi_IN-priyamvada-medium.onnx.json` (voice) | huggingface.co/rhasspy/piper-voices, folder `hi/hi_IN/priyamvada/medium` | 63.5 MB and 4.97 kB | CC BY-NC-SA 4.0: non-commercial use only, credit the maker, share changes under the same licence (see Credits below) |
+
+1. Install the engine into the project's venv:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m pip install piper-tts==1.9.3
+   ```
+
+   It also installs `onnxruntime` 1.32.0 (MIT), `numpy` 2.6.0, `protobuf` 7.37.1, `flatbuffers`
+   26.12.11 and `pathvalidate` 3.3.1 (versions on 2026-12-29).
+
+2. Download the voice into `models\piper` (the folder is in `.gitignore`):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m piper_tts.download_voices hi_IN-priyamvada-medium --data-dir models\piper
+   ```
+
+   Or download both files by hand from the folder named in the table and put them in
+   `models\piper`. A voice is always the two files together: `.onnx` and `.onnx.json`.
+
+3. Restart the server **with the venv's Python** (`.\.venv\Scripts\python.exe -m uvicorn
+   backend.main:app --port 8000`). A server started with another Python does not see Piper and
+   keeps using the device voice. `GET /api/tts` now says `"available": true` and names the
+   voice, and Home's "ऐप के बारे में" shows the voice's credit.
+
+Checked on 2026-12-29 on the development laptop: the voice loads in about 1.3 s; a 6.7 s
+sentence is made in about 1.4 s; on Home, सुनें fetched three parts from `/api/tts` and played
+them to the end. The team still has to listen and judge the sound: `models\piper\sample-priyamvada.wav`
+(on the development laptop only; `models/` is not in the repo) is a test sentence spoken by the voice.
+
+Why priyamvada: the user chose it by ear from the official samples on 2026-12-29. All three
+official Hindi voices are the same quality tier (`medium`). Another voice: put its two files
+anywhere and set `PIPER_VOICE` in `.env` to the full path of the `.onnx` file. The others are
+`pratham` (63.5 MB, CC BY-NC-SA 4.0) and `rohan` (63.2 MB, IIT Madras IndicTTS data under IIT
+Madras's own licence, which could not be read: check it before using rohan).
+
+Credits (the licence asks for them; the app also shows the credit in "ऐप के बारे में" on Home):
+
+> Hindi voice "priyamvada" (`hi_IN-priyamvada-medium`) for Piper, trained by PravalX
+> (github.com/PravalX), from huggingface.co/rhasspy/piper-voices. Licence: CC BY-NC-SA 4.0
+> (creativecommons.org/licenses/by-nc-sa/4.0/). Used unchanged. The voice's card does not say
+> where its recordings came from.
+
+What to know:
+
+- The text that is read aloud goes to this app's own server, never to an online service. The
+  server keeps the last 48 clips in memory only, and writes nothing to disk.
+- Long text is read in parts of at most 20 words. The next part is made while the current one
+  plays. One request is at most 500 characters.
+- If Piper fails while it reads, the rest of the text is read by the device voice.
+- Piper's engine is GPL-3.0-or-later. Installing it locally for this prototype is fine; check the
+  GPL before you ship it inside something you hand to others.
+
+Command-line checker (Phase 1):
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.cli --case data/cases/dev/dev_001.json --gold-demands
+```
+
+Or with your own synthetic text files: `--complaint-file complaint.txt --report-file report.txt`.
+
+## Tests and evaluation
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```powershell
+.\.venv\Scripts\python.exe eval/run_eval.py --split dev --provider offline --mode gold
+```
+
+- `--mode gold` gives the label step the gold demand list (scores labelling only);
+  `--mode full` also scores splitting.
+- `--split test` is the **held-out** set. Run it only for final numbers, never tune prompts
+  or rules on its failures. Results are saved to `eval/results/`.
+- No test calls a real API. The Claude provider is tested with a fake client.
+- The frontend's safety logic (no "समाधान हुआ" before हाँ, on screen or in speech) has Node unit
+  tests in `tests/frontend/`. pytest runs them when Node is installed and skips them otherwise;
+  to run them alone: `node --test tests/frontend/`.
+
+### Current numbers (offline rule-based baseline, 2026-12-28)
+
+| Split, mode | 1. Label accuracy (target >= 85%) | 1b. Right label + supporting quote | 2. Evasive shown as Addressed (target < 5%) | 3. Judgement backed by evidence (target 100%) |
+|---|---|---|---|---|
+| dev, gold | 44/46 = 95.7% | 43/46 = 93.5% | 0/37 (95% bound 7.8%: not proven) | 46/46 = 100% |
+| dev, full | 45/46 = 97.8% | 44/46 = 95.7% | 0/37 (95% bound 7.8%: not proven) | 46/46 = 100% |
+| **test, gold** | **18/28 = 64.3%** | 15/28 = 53.6% | 0/21 (95% bound 13.3%: not proven) | 27/28 = 96.4% |
+| **test, full** | **17/28 = 60.7%** | 15/28 = 53.6% | 0/21 (95% bound 13.3%: not proven) | 26/28 = 92.9% |
+
+The 2026-12-28 offline fixes (below) changed no dev number. On `test`, run once afterwards, one
+demand became right in gold mode (test_007 #2: Unverified -> Deflected, as in gold) and one wrong
+label changed to another wrong one in full mode (test_003 #1). Nothing was tuned on these results.
+
+How to read this:
+
+- The offline keyword rules were tuned on `dev`, so the dev score is optimistic. The held-out
+  `test` score is the honest one, and it **misses the 85% target**.
+- **The < 5% safety target is not proven on any split.** With only 21 to 37 evasive demands,
+  even 0 mistakes leaves a 95% upper bound (exact Clopper-Pearson) of 8% to 13%. About 60
+  evasive demands with 0 mistakes are needed before the bound falls under 5%.
+  (An earlier version showed one evasive reply as Addressed on `test, full`: test_005 #3, a list
+  asked for, a count given. After the review rounds it is Unverified, safe but still not the gold
+  Deflected, and test_006 #4, a correct Addressed, also moved to Unverified: 18/28 -> 17/28.
+  Nothing was tuned on `test`; these are side effects of the safety rules.)
+- Whatever these numbers say, a case is never closed by the check alone: only the citizen's
+  हाँ on every demand makes it "समाधान हुआ".
+- 1b counts a label as right only when the quote also backs it (same quote as gold, or a
+  quote from the same report sentence). 3 counts every demand: a quote found in the report, or
+  "not mentioned" where the gold also has no quote. A false "not mentioned" counts as a miss.
+- Typical offline mistakes on `test`: an information demand answered with a fact that contains
+  a word like "लंबित" or "जाएगा" is read as a promise; "प्रेषित" (sent) is read as a transfer.
+  (A count given for a list is no longer read as Addressed: see `docs/DECISIONS.md`, Evaluation.)
+- A second synthetic probe (15 new cases, 31 demands, written outside the repo, not part of any
+  score above) found 5 of 23 evasive demands shown Addressed. The offline fixes of 2026-12-28 were
+  written against this probe. Afterwards it shows 0/23 (95% bound 12%: not proven) and strict
+  label agreement rose from 13/31 to 24/31. Because the fixes were tuned on it, these are
+  tuning-set numbers like dev, not held-out ones. A review then wrote 71 more invented variants:
+  they found 6 more evasive look-alikes shown Addressed and 4 honest answers the fixes had pushed
+  to Deflected. All 10 are fixed, but these variants were also used to tune the fixes.
+- A fresh set of 20 synthetic cases (50 demands, labelled before any run, by one labeller who had
+  read the rules) was then run on the code before and after the fixes. Strict agreement went from
+  28/50 to 32/50 and evasive shown Addressed from 1/32 to 0/32 (95% bound 8.9%: not proven). All
+  18 remaining misses lean cautious (mostly Promised later shown Deflected). Two fixes then came
+  from this set: one of its two regressions ("..., इस कारण आवेदक अपात्र है" no longer read as a
+  reason), and the future spelling "जायेगा" (common in UP reports), which the offline promise list
+  did not know. Afterwards: 33/50, still 0/32. Those cases are no longer held out. An honest
+  measure still needs a fresh held-out set written by people who have not read the rules.
+- **The Claude provider has not been run on these cases yet** (no key on the build machine).
+  Its numbers are the next thing to measure: run the commands above with
+  `--provider anthropic` after `ant auth login` (or with a key).
+- **For Claude, `test` is no longer a clean held-out set**: it was read while the prompt was
+  written (see `docs/DECISIONS.md`, Evaluation). Final Claude numbers need a fresh set written
+  by people who have not read the prompt.
+
+## Adding test cases
+
+One JSON file per case in `data/cases/dev/` (for tuning) or `data/cases/test/` (held out).
+The format is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules:
+
+- Synthetic only: no real complaints, names, phone numbers or addresses.
+- Each gold `quote` must be copied exactly from one sentence of the report.
+  `tests/test_cases_valid.py` checks this and the file format.
+- Two people should label each case without seeing each other's labels, then agree.
+- The current 22 cases were drafted by Claude and are too regular. Write harder ones yourselves:
+  paraphrases, long run-on sentences, denials ("कोई कमी नहीं पाई गई"), mixed replies,
+  OCR-style line breaks.
+
+## Known limitations
+
+- Reading a report from a photo needs Claude (offline mode returns a Hindi "needs a key" message).
+- The Claude path is tested only with a fake client, never live.
+- The offline baseline misses the accuracy target on held-out data (see above).
+- The offline rules know only the Hindi verb forms in the `backend/hindi_*.py` files and the word
+  lists in `backend/providers/offline*.py`. Known gaps: a paper step (आगणन, निविदा, शिलान्यास,
+  अनुमोदन) or "आवेदन पर विचार कर लिया गया" can be read as work done; "सम्पन्न हुआ", "बना दिया गया"
+  and some करवा- forms are missed; a verbless abbreviation line ("स्वीकृत.") or a full stop with no
+  space after it can join two sentences; a state word anywhere in the sentence ("गलत", "उपलब्ध")
+  answers a status question even when it is about something else, unless it is only the topic
+  ("भुगतान के संबंध में", "दर्ज होने की स्थिति"); a list question is answered by any list of 3 short
+  items, even one about something else (a list of the officers who checked); a number question by
+  any number that is not a date or a reference number (पत्रांक, प्रकरण संख्या ...); a two-item list
+  ("A तथा B") is not read as a list; a reason given with "होने से" is missed; a plain "नहीं है"
+  answer to a yes/no question is read as no answer; a conditional promise ("... के बाद कर दिया
+  जायेगा", "नियमानुसार") is often read as Deflected; a synonym the lists lack ("कब्जा" /
+  "अतिक्रमण") gives a false "not mentioned"; a demand made only of place words and a verb
+  ("सामुदायिक केंद्र बनवाया जाए") finds no report sentence. (Orders to do work, "निर्देशित /
+  आदेशित / निर्देश दिए", are no longer read as work done.) All of these only change the check's
+  label: the case status still waits for the citizen's हाँ.
+- `rules.says_solved` is a keyword list: a 'solved' wording it does not know can still reach the
+  explanation text. Examples: "दिक्कत खत्म हो गई", "निदान कर दिया गया", "निराकृत", "हल निकाल लिया
+  गया", more than 25 characters between "समाधान" and the verb, or a short "नहीं" after a comma
+  ("हल हो गई, कोई कमी नहीं"). The chip and the case status never say "समाधान हुआ" before the
+  citizen's हाँ, whatever the explanation says.
+- If a new report replaces a case's demands while the citizen saves their FIRST answers in another
+  tab, those answers are lost (SQLite does not enforce the foreign key). Rare; see
+  `docs/DECISIONS.md`.
+- The new screens have not been tested with real target users yet, so nobody can claim they are
+  easier to use. The test plan is on the design canvas and in `docs/DECISIONS.md` (UI redesign).
+- The half-nasal spelling variant is not normalised: a quote spelled "संबंधित" does not match
+  a report that writes "सम्बन्धित" (one known xfail test in `tests/test_core.py`).
+- **No person has listened to the Piper voice inside the app yet.** The user picked priyamvada
+  from its official sample. On 2026-12-29 the real voice ran in the app (Home's सुनें fetched and
+  played three parts) and in a test, but the person checking could not hear it. The test clip is
+  `models\piper\sample-priyamvada.wav` on the development laptop (not in the repo). Its speed was measured only on the development laptop
+  (see "Hindi voice"), not on a slow server.
+- Without Piper, Hindi audio uses the device's own Hindi voice. On Windows, add one in Settings >
+  Time & language > Speech (Hindi: Kalpana or Hemant), then restart the browser: browsers read
+  the voice list only when they start. The app shows a message when none is found. Not yet heard
+  on a cheap Android phone.
+- The 3D sheet on Home uses three.js 0.188.0 (MIT licence, `frontend/vendor/three-0.188.0/LICENSE`).
+  It costs about 430 KB on the first Home visit (gzip). On 2G, data saver, reduced motion or without
+  WebGL 2 the app shows a still picture instead.
+- No database migrations: after changing `backend/db.py`, delete `bharatsathi.db` and seed again.
+- Some administrative facts inside the synthetic cases (section numbers, scheme rules) were
+  invented for realism and are not verified. Do not quote them as facts.

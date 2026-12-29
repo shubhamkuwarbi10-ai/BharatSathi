@@ -1,0 +1,150 @@
+/* Home (#/: js/screens/home.js, js/screens/home-tour.js). Its motion is in css/motion.css.
+   Home is a page of full sections, one idea each (the user's request of 2026-12-29): the hero,
+   the citizen's own cases, one section per feature, the examples. Big headings, lots of air, and
+   on a desktop text and picture side by side. Loaded after scene.css, so it wins over it. */
+
+/* ---------- the notice: "not a government app", first on the page ---------- */
+/* Framed in blue like every other information message. A heavy ink frame means "chosen to hear"
+   only (css/listen.css). */
+.msg.home-notice { margin-top: 16px; border: 2px solid var(--blue); font-size: 0.95rem; font-weight: 600; line-height: 1.5; }
+.msg.home-notice > .icon { color: var(--blue); }
+.home-notice .home-ai { margin-top: 6px; font-weight: 400; }
+
+/* ---------- the hero ---------- */
+/* Phone order = page order: heading and lead, the 3D sheet, the start button. The button must stay
+   in the first screen at 390x844 and 360x640 (DESIGN.md), so short screens get smaller words. */
+.hero { display: grid; row-gap: 18px; padding: 0 0 56px; }
+#app > .msg.home-notice + .hero { margin-top: 14px; } /* room for the "चुना" tab above the heading */
+.hero .head { padding-top: 6px; }
+.hero h2 { font-size: clamp(2.1rem, 1.4rem + 3.4vw, 3.9rem); line-height: 1.22; }
+.hero .lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); max-width: 30em; }
+.hero-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.hero-how { align-self: center; }
+.hero-how .icon { transform: rotate(90deg); } /* the arrow points down, to the sections */
+@media (max-height: 700px) {
+  .msg.home-notice { margin-top: 10px; padding: 8px 12px; font-size: 0.9rem; }
+  .hero { row-gap: 12px; }
+  .hero h2 { font-size: 1.75rem; line-height: 1.25; }
+  .hero .lead { font-size: 1rem; }
+}
+/* A desktop: words and button on the left, the 3D sheet large on the right, the whole first screen. */
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: "intro scene" "actions scene" "saved scene";
+    column-gap: 56px; align-content: center;
+    min-height: min(760px, calc(100svh - 190px)); padding: 32px 0 72px;
+  }
+  .hero > .head { grid-area: intro; }
+  .hero > .scene { grid-area: scene; align-self: center; }
+  .hero > .hero-actions { grid-area: actions; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .hero > .msg { grid-area: saved; }
+  .hero-actions .btn-main { width: auto; padding: 8px 30px; }
+  .hero-how { align-self: auto; }
+}
+@media (min-width: 900px) and (min-height: 701px) { .hero .scene--home { height: 360px; } }
+
+/* ---------- where a section ends (js/frame.js endRule) ---------- */
+/* A hairline across the foot of the section, a small saffron square at its start. Inside the
+   section's bottom padding, so it never touches the words. */
+.hero, .tour, .home-block { position: relative; }
+.end-rule { position: absolute; left: 0; right: 0; bottom: 24px; height: 1px; pointer-events: none; }
+.end-rule::before { content: ""; position: absolute; inset: 0; background: var(--ink-2); opacity: 0.3; transform-origin: 0 50%; }
+.end-rule::after { content: ""; position: absolute; left: 0; top: -3px; width: 7px; height: 7px; background: var(--saffron); }
+
+/* ---------- the statement before the steps: three short sentences, big ---------- */
+.statement { padding: 96px 0 24px; }
+.statement-text { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); font-weight: 800; line-height: 1.35; max-width: 20em; text-wrap: balance; }
+@media (max-height: 600px) { .statement { padding: 56px 0 8px; } }
+
+/* ---------- the feature sections ---------- */
+/* The pinned stage of samples is used only with motion on a wide screen (css/motion.css). */
+.story-stage { display: none; }
+/* Each fills the screen (up to 880px tall) with its words and its sample in the middle. On a
+   desktop every second one puts the sample first: the eye zig-zags down the page. */
+#app > .story, #app > .statement, #app > .home-block { margin-top: 0; }
+.tour { display: grid; row-gap: 36px; align-content: center; min-height: min(100svh, 880px); padding: 72px 0; }
+
+/* ---------- every section its own pale ground (data-tint, js/screens/home.js and home-tour.js) ---------- */
+/* The user found one ground everywhere too static (2026-12-29: "a different and a subtle
+   approach"). Here each tinted section lies on its own band, edge to edge (a shadow and a clip, so
+   no side scroll), and the colour changes at the section's end rule. With motion on, the bands
+   are dropped and one fixed wash behind the page cross-fades to the tint of the section in the
+   middle of the screen instead (css/motion.css, js/scroll-story.js). The hero and the examples
+   keep the plain ground, so the page starts and ends where every other screen is. */
+[data-tint] { --tint: var(--ground); }
+[data-tint="dawn"] { --tint: var(--tint-dawn); }
+[data-tint="sand"] { --tint: var(--tint-sand); }
+[data-tint="mist"] { --tint: var(--tint-mist); }
+[data-tint="sage"] { --tint: var(--tint-sage); }
+[data-tint="apricot"] { --tint: var(--tint-apricot); }
+[data-tint="lilac"] { --tint: var(--tint-lilac); }
+[data-tint="aqua"] { --tint: var(--tint-aqua); }
+.statement[data-tint], .tour[data-tint] { background: var(--tint); box-shadow: 0 0 0 100vmax var(--tint); clip-path: inset(0 -100vmax); }
+@media (max-height: 600px) { .tour { min-height: 0; padding: 48px 0; } }
+@media (min-width: 900px) {
+  .tour { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 72px; align-items: center; }
+  .tour--flip .tour-figure { order: -1; }
+}
+.tour-text > * + * { margin-top: 14px; }
+.tour-text > .tour-lead + .tour-lead { margin-top: 8px; }
+/* The step it belongs to, in saffron ink (6.0:1) after a small saffron square. */
+.tour-kicker { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 800; color: var(--saffron-ink); }
+.tour-kicker::before { content: ""; flex: none; width: 12px; height: 12px; background: var(--saffron); }
+.tour-title { font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.2rem); font-weight: 800; line-height: 1.25; }
+.tour-lead { font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem); color: var(--ink-2); max-width: 32em; }
+/* Bare words on the ground: the "chosen" frame stands off them like a heading's (css/listen.css). */
+.tour-text.say.is-chosen { outline-offset: 8px; }
+.tour-text.say.is-chosen::before { top: -23px; left: -11px; }
+
+/* ---------- the samples: a drawn piece of each screen, marked "नमूना", never pressable ---------- */
+.tour-figure { position: relative; justify-self: center; width: 100%; max-width: 480px; margin: 0; pointer-events: none; }
+.sample-tag {
+  position: absolute; z-index: 1; top: -12px; left: 18px; padding: 0 10px;
+  background: var(--ink); color: var(--paper); font-size: 0.8rem; font-weight: 800; line-height: 1.6;
+}
+.sample-sheet { background: var(--paper); border: 1px solid var(--edge); box-shadow: var(--shadow); padding: 26px 22px 22px; }
+.sample-sheet > * + * { margin-top: 14px; }
+.sample-sheet .quote { box-shadow: none; }
+.sample-label { font-weight: 800; }
+.sample-note { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; font-weight: 700; color: var(--ink-2); }
+.sample-note .icon { margin-top: 0.15em; color: var(--saffron-ink); }
+.sample-list { margin: 0; padding: 0; list-style: none; }
+.sample-list > li { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-weight: 600; }
+.sample-list > li + li { border-top: 1px solid var(--line); }
+.sample-answers { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sample-answer {
+  --c: var(--grey); display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px;
+  border: 2px solid var(--c); color: var(--c); font-weight: 700;
+}
+.sample-answer--yes { --c: var(--green); }
+.sample-answer--no { --c: var(--darkred); }
+.sample-answer.is-picked { background: var(--c); color: var(--paper); }
+.sample-picked { margin-left: auto; font-size: 0.82rem; }
+.sample-dock { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sample-key { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink); font-weight: 800; }
+.sample-status { font-size: 0.88rem; font-weight: 700; }
+/* A chosen block, drawn as css/listen.css draws one: an ink frame and the "चुना" tab. */
+.sample-sheet > .sample-chosen { position: relative; margin-top: 30px; padding: 8px 12px; outline: 3px solid var(--ink); outline-offset: 2px; font-weight: 600; }
+.sample-chosen::before {
+  content: "चुना"; position: absolute; top: -21px; left: -5px; padding: 0 7px;
+  background: var(--ink); color: var(--paper); font-size: 0.8rem; font-weight: 800; line-height: 20px;
+}
+
+/* ---------- your cases, the examples ---------- */
+.home-block { padding: 64px 0; } /* the bottom 64px holds the end rule */
+.home-block > * + * { margin-top: 22px; }
+.home-block .loading { padding: 8px 0; }
+.home-cards { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .home-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; }
+.home-card-text { flex: 1 1 auto; }
+.home-card-title { font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
+.home-card-line { font-size: 0.9rem; color: var(--ink-2); }
+/* One full-width 48px outline button per card (smaller than the 56px main button). */
+.home-card .btn-outline { align-self: stretch; min-height: var(--tap); }
+/* The case just saved on Step 2: an inner ring in saffron-deep (3.8:1 on paper), so the citizen
+   sees the card they will need later. Not an ink frame: that means "chosen to hear". */
+.card.home-card-new { border: 1px solid var(--edge); box-shadow: var(--shadow), inset 0 0 0 3px var(--saffron-deep); }
+#app > .fold { margin-top: 32px; }

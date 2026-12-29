@@ -1,0 +1,122 @@
+/* Motion (js/reveal.js, js/scroll-story.js). Every rule needs html.motion, which is set only when
+   the reader has not asked to reduce motion. Without it every element is in its still, final
+   state. The feel follows the MetalForge website template "Orra" that the user pointed to
+   (studied in the browser, not copied): content rises 26px and settles over about a second,
+   samples swap with a short fade, slide and blur, a rail of ticks shows progress. Nothing loops,
+   and the page never scrolls by itself or changes how fast the wheel scrolls. */
+
+/* ---------- a new screen fades up a little ---------- */
+/* backwards: the start state only, so nothing keeps a transform afterwards. */
+.motion #app.is-entering > :not(.dock) { animation: screen-in 480ms var(--ease-soft) backwards; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- sections rise into view: words first, the sample 120ms later ---------- */
+.motion .reveal > :not(.end-rule) { opacity: 0; transform: translateY(26px); transition: opacity 900ms ease, transform 1000ms var(--ease-rise); }
+.motion .reveal > :nth-child(2) { transition-delay: 120ms; }
+.motion .reveal.is-in > * { opacity: 1; transform: none; }
+
+/* ---------- where things end: section rules and the page-end mark draw in ---------- */
+/* A section's rule draws from its saffron square to the right; the page-end mark's square
+   appears and its two lines grow out from it. Each starts when it comes into view. */
+.motion .end-rule::before { transform: scaleX(0); transition: transform 1100ms var(--ease-rise); }
+.motion .end-rule::after { opacity: 0; transition: opacity 500ms ease; }
+.motion .end-rule.is-in::before { transform: none; }
+.motion .end-rule.is-in::after { opacity: 1; }
+.motion .page-end > i { opacity: 0; transform: scale(0.4); transition: opacity 500ms ease, transform 700ms var(--ease-swap); }
+.motion .page-end::before, .motion .page-end::after { transform: scaleX(0); transition: transform 900ms var(--ease-rise) 150ms; }
+.motion .page-end::before { transform-origin: 100% 50%; }
+.motion .page-end::after { transform-origin: 0 50%; }
+.motion .page-end.is-in > i, .motion .page-end.is-in::before, .motion .page-end.is-in::after { opacity: 1; transform: none; }
+
+/* ---------- the hero leaves (--exit: 0 on screen, 1 gone) ---------- */
+/* The words drift up and fade a little; the 3D sheet lags behind, so the two part like layers.
+   The start button moves with the words but never fades: it must never look switched off. */
+.motion .hero[data-scrub] > .head { transform: translateY(calc(var(--exit, 0) * -56px)); opacity: calc(1 - var(--exit, 0) * 0.6); }
+.motion .hero[data-scrub] > .hero-actions { transform: translateY(calc(var(--exit, 0) * -56px)); }
+.motion .hero[data-scrub] > .scene { transform: translateY(calc(var(--exit, 0) * 72px)); }
+
+/* ---------- the statement inks in, word by word (.is-lit) ---------- */
+/* Pale words are only ever below the middle of the screen: by then the reader has not got there
+   yet. Keyboard focus, a chosen block or printing inks them all at once. */
+.motion .statement-text .w { opacity: 0.2; transition: opacity 300ms linear; }
+.motion .statement-text .w.is-lit,
+.motion .statement-text.say:focus-visible .w,
+.motion .statement-text.is-chosen .w { opacity: 1; }
+
+/* ---------- the pinned stage: words scroll on the left, the samples stand still on the right ---------- */
+/* .story--on is set by js/scroll-story.js on a screen at least 900px wide and 640px tall. The stage
+   sits under the 56px listen dock. Each step is most of a screen tall, so the stage stays pinned
+   while all the steps' words pass it. */
+@media screen and (min-width: 900px) and (min-height: 640px) {
+  .story--on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 72px; }
+  .story--on .tour { display: flex; flex-direction: column; justify-content: center; min-height: 86svh; padding: 64px 0; }
+  .story--on .tour > .tour-figure { display: none; }
+  .story--on > .story-stage {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 36px;
+    position: sticky; top: 56px; align-self: start; height: calc(100svh - 56px);
+  }
+  .story-frame { display: grid; align-items: center; width: 100%; max-width: 480px; }
+  /* All samples share one cell. The one that is on is still; earlier ones have gone up, later
+     ones wait below. Hidden ones also turn invisible once their fade has ended. */
+  .story-frame > .tour-figure {
+    grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(48px); filter: blur(6px);
+    transition: opacity 450ms ease, transform 550ms var(--ease-swap), filter 450ms ease, visibility 0s linear 550ms;
+  }
+  .story-frame > .tour-figure.is-past { transform: translateY(-48px); }
+  .story-frame > .tour-figure.is-on { visibility: visible; opacity: 1; transform: none; filter: none; transition-delay: 0s; }
+  /* The rail: one tick per step; the step that is on is a longer saffron bar. Decoration: the
+     words' own "कदम 2 · रिपोर्ट" line already says where the reader is. */
+  .story-rail { display: flex; gap: 8px; }
+  .story-rail > i { width: 10px; height: 4px; background: var(--ink-2); opacity: 0.35; transition: width 500ms var(--ease-swap), background-color 400ms ease, opacity 400ms ease; }
+  .story-rail > i.is-on { width: 36px; background: var(--saffron-deep); opacity: 1; }
+}
+
+/* ---------- the wash: one pale tint behind the page, cross-fading from section to section ---------- */
+/* Home only (html.has-wash, js/scroll-story.js). The sections' own bands step aside, so the screen
+   holds one colour at a time and changes it slowly (1.2s) when the next section takes the middle
+   of the screen. Two faint glows, saffron from the top right and blue from the bottom left, drift
+   across as the page scrolls (--page, 0 to 1; a transform, so no repaint). Even where both are at
+   their strongest, every text colour keeps WCAG AA (css/base.css). No texture: a pattern under the
+   small saffron labels would take them below AA. */
+.page-wash { display: none; }
+.motion.has-wash body { background: none; } /* html keeps the ground; the wash lies between */
+.motion.has-wash .page-wash {
+  display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background-color: var(--tint, var(--ground)); transition: background-color 1200ms var(--ease-soft);
+}
+.motion.has-wash #app [data-tint] { background: none; box-shadow: none; clip-path: none; }
+.motion.has-wash .page-wash::before, .motion.has-wash .page-wash::after {
+  content: ""; position: absolute; width: 110vmax; height: 110vmax; will-change: transform;
+}
+.motion.has-wash .page-wash::before {
+  top: -55vmax; right: -45vmax;
+  background: radial-gradient(closest-side, rgba(224, 123, 31, 0.07), rgba(224, 123, 31, 0));
+  transform: translate3d(calc(var(--page, 0) * -60vw), calc(var(--page, 0) * 70vh), 0);
+}
+.motion.has-wash .page-wash::after {
+  bottom: -55vmax; left: -45vmax;
+  background: radial-gradient(closest-side, rgba(11, 79, 156, 0.05), rgba(11, 79, 156, 0));
+  transform: translate3d(calc(var(--page, 0) * 60vw), calc(var(--page, 0) * -70vh), 0);
+}
+
+/* ---------- reduce motion and print: everything still and shown ---------- */
+/* The script already drops html.motion with reduce motion; this is the second line of defence. */
+@media (prefers-reduced-motion: reduce) {
+  .motion .reveal > *, .motion .end-rule::before, .motion .end-rule::after,
+  .motion .page-end > i, .motion .page-end::before, .motion .page-end::after { opacity: 1; transform: none; transition: none; }
+  .motion #app.is-entering > * { animation: none; }
+  .motion .hero[data-scrub] > * { opacity: 1; transform: none; }
+  .motion .statement-text .w { opacity: 1; transition: none; }
+  /* No wash: each section back on its own still tint (css/home.css). */
+  .motion.has-wash .page-wash { display: none; }
+  .motion.has-wash body { background: var(--ground); }
+  .motion.has-wash #app .statement[data-tint], .motion.has-wash #app .tour[data-tint] {
+    background: var(--tint); box-shadow: 0 0 0 100vmax var(--tint); clip-path: inset(0 -100vmax);
+  }
+}
+@media print {
+  .page-wash { display: none !important; }
+  .motion .reveal > *, .motion .hero[data-scrub] > *, .motion .statement-text .w,
+  .motion .end-rule::before, .motion .end-rule::after,
+  .motion .page-end > i, .motion .page-end::before, .motion .page-end::after { opacity: 1 !important; transform: none !important; }
+}

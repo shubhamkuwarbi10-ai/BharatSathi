@@ -1,0 +1,21 @@
+{
+  "id": "dev_005",
+  "synthetic": true,
+  "split": "dev",
+  "title": "रुकी हुई वृद्धावस्था पेंशन",
+  "department": "समाज कल्याण",
+  "patterns": ["claim_done", "firm_date", "info_given"],
+  "complaint": "मेरी वृद्धावस्था पेंशन पिछले छह महीने से खाते में नहीं आ रही है, पेंशन फिर से चालू की जाए। इन छह महीनों का बकाया पैसा भी दिलाया जाए। मुझे यह भी नहीं पता कि पेंशन रुकी क्यों, इसका कारण बताया जाए।",
+  "report": "प्रकरण की जाँच जिला समाज कल्याण अधिकारी कार्यालय द्वारा कराई गई। जाँच में पाया गया कि लाभार्थी का बैंक खाता आधार से लिंक न होने के कारण पेंशन का भुगतान रुका हुआ था। बैंक शाखा से समन्वय कर खाते की आधार सीडिंग कराई गई तथा पेंशन पुनः चालू कर दी गई है। विगत छह माह की बकाया धनराशि का भुगतान माह मार्च 2027 की त्रैमासिक किस्त के साथ कर दिया जाएगा। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "पेंशन फिर से चालू करना", "type": "action", "label": "Unverified",
+     "quote": "पेंशन पुनः चालू कर दी गई है",
+     "why": "The report claims the pension was restarted; the citizen must confirm money is arriving."},
+    {"demand_hi": "छह महीने की बकाया पेंशन का भुगतान", "type": "action", "label": "Promised later",
+     "quote": "बकाया धनराशि का भुगतान माह मार्च 2027 की त्रैमासिक किस्त के साथ कर दिया जाएगा",
+     "why": "Arrears are promised with the March 2027 instalment, so payment is still in the future."},
+    {"demand_hi": "पेंशन रुकने का कारण", "type": "information", "label": "Addressed",
+     "quote": "बैंक खाता आधार से लिंक न होने के कारण पेंशन का भुगतान रुका हुआ था",
+     "why": "The report gives the specific reason asked for: the bank account was not linked to Aadhaar."}
+  ]
+}

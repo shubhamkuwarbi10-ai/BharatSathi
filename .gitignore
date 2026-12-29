@@ -1,0 +1,40 @@
+# Secrets: API keys live only in a local .env (the example file is shared).
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data and eval output
+bharatsathi.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+eval/results/
+
+# Piper voice files: large, under their own licence, placed by hand (README, "Hindi voice (Piper, optional)").
+models/
+*.onnx
+*.onnx.json
+*.wav
+
+# Claude Code: personal settings stay local (.claude/launch.json is shared).
+.claude/settings.local.json
+
+# Node, OS and editor files
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+*.orig
+*~

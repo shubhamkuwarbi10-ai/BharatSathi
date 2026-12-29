@@ -1,0 +1,21 @@
+{
+  "id": "test_004",
+  "synthetic": true,
+  "split": "test",
+  "title": "गाँव की रोडवेज बस सेवा बंद",
+  "department": "परिवहन विभाग (उ.प्र. राज्य सड़क परिवहन निगम)",
+  "patterns": ["claim_done", "satisfied_claim", "transfer", "out_of_jurisdiction"],
+  "complaint": "हमारे गाँव रामनगर मठिया से जिला मुख्यालय जाने वाली रोडवेज बस पिछले तीन महीने से बंद है, जिससे छात्रों और मरीजों को बहुत परेशानी है। यह बस सेवा फिर से चालू कराई जाए। बस को बंद क्यों किया गया, इसका कारण बताया जाए। गाँव के बस स्टॉप पर बना यात्री शेड टूटा पड़ा है, उसे ठीक कराया जाए।",
+  "report": "प्रकरण की जाँच सहायक क्षेत्रीय प्रबंधक, संबंधित डिपो द्वारा कराई गई। रामनगर मठिया होते हुए जिला मुख्यालय मार्ग पर बस सेवा दिनांक 02.12.2026 से पुनः प्रारंभ कर दी गई है। बस संचालन बंद होने के कारण के संबंध में सूचना संबंधित डिपो कार्यालय से प्राप्त करें। गाँव में स्थित यात्री शेड का रखरखाव निगम के क्षेत्राधिकार से बाहर है। शिकायतकर्ता से दूरभाष पर वार्ता की गई, वह संतुष्ट हैं। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "बस सेवा फिर से चालू कराई जाए", "type": "action", "label": "Unverified",
+     "quote": "बस सेवा दिनांक 02.12.2026 से पुनः प्रारंभ कर दी गई है",
+     "why": "Report claims the bus restarted and says the complainant is satisfied; still only a claim until the citizen confirms."},
+    {"demand_hi": "बस बंद करने का कारण बताया जाए", "type": "information", "label": "Deflected",
+     "quote": "बस संचालन बंद होने के कारण के संबंध में सूचना संबंधित डिपो कार्यालय से प्राप्त करें",
+     "why": "Uses the demand's words but gives no reason; the citizen is sent to another office for the information."},
+    {"demand_hi": "बस स्टॉप के यात्री शेड की मरम्मत", "type": "action", "label": "Deflected",
+     "quote": "यात्री शेड का रखरखाव निगम के क्षेत्राधिकार से बाहर है",
+     "why": "Report says the shelter is outside the corporation's jurisdiction; no action or forwarding."}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "test_008",
+  "synthetic": true,
+  "split": "test",
+  "title": "पशु चिकित्सक, लंपी टीकाकरण और बेसहारा गोवंश",
+  "department": "पशुपालन विभाग",
+  "patterns": ["conditional", "claim_done", "info_given", "not_mentioned"],
+  "complaint": "ग्राम धनौरा बुज़ुर्ग के पशु चिकित्सालय पर डॉक्टर हफ्ते में सिर्फ एक दिन आते हैं, वहाँ स्थायी डॉक्टर की तैनाती की जाए। गाँव की गायों में लंपी रोग फैल रहा है, सभी पशुओं का टीकाकरण कराया जाए। यह भी बताया जाए कि यह टीका मुफ्त है या इसके पैसे लगेंगे। गाँव में बेसहारा गोवंश फसल बर्बाद कर रहे हैं, उन्हें गो-आश्रय स्थल भिजवाया जाए।",
+  "report": "प्रकरण की जाँच मुख्य पशु चिकित्साधिकारी कार्यालय द्वारा की गई। पशु चिकित्सालय पर पशु चिकित्साधिकारी का पद रिक्त है, जिस पर तैनाती हेतु निदेशालय को अधियाचन प्रेषित किया गया है। निदेशालय से तैनाती प्राप्त होने पर नियमित चिकित्सक की व्यवस्था कर दी जाएगी। ग्राम में विशेष शिविर लगाकर 212 गोवंशीय पशुओं का लंपी रोग रोधी टीकाकरण करा दिया गया है। लंपी रोग रोधी टीकाकरण पशुपालकों के लिए पूर्णतः निःशुल्क है। अतः प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "पशु चिकित्सालय पर स्थायी डॉक्टर की तैनाती", "type": "action", "label": "Promised later",
+     "quote": "निदेशालय से तैनाती प्राप्त होने पर नियमित चिकित्सक की व्यवस्था कर दी जाएगी",
+     "why": "A posting request was sent up; a regular doctor is promised only once the directorate posts one (conditional)."},
+    {"demand_hi": "सभी पशुओं का लंपी रोग टीकाकरण", "type": "action", "label": "Unverified",
+     "quote": "212 गोवंशीय पशुओं का लंपी रोग रोधी टीकाकरण करा दिया गया है",
+     "why": "Report claims vaccination was done; the citizen has not confirmed it."},
+    {"demand_hi": "टीका मुफ्त है या पैसे लगेंगे, बताया जाए", "type": "information", "label": "Addressed",
+     "quote": "लंपी रोग रोधी टीकाकरण पशुपालकों के लिए पूर्णतः निःशुल्क है",
+     "why": "The asked fact is answered directly: the vaccination is completely free."},
+    {"demand_hi": "बेसहारा गोवंश को गो-आश्रय स्थल भिजवाया जाए", "type": "action", "label": "Deflected",
+     "quote": null,
+     "why": "Report never mentions stray cattle or the cattle shelter ('गोवंशीय' there is only about vaccination)."}
+  ]
+}

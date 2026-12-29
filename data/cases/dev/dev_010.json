@@ -1,0 +1,24 @@
+{
+  "id": "dev_010",
+  "synthetic": true,
+  "split": "dev",
+  "title": "कूड़ा उठान और स्ट्रीट लाइट",
+  "department": "नगर पालिका",
+  "patterns": ["claim_done", "satisfied_claim", "partial_work", "generic_closure", "info_given"],
+  "complaint": "मोहल्ला कटरा नयाबाग, वार्ड संख्या 9 में दो हफ्ते से कूड़ा नहीं उठा है, चारों तरफ बदबू है, कूड़ा उठवाया जाए। हमारी गली की सातों स्ट्रीट लाइटें खराब हैं, रात में अंधेरा रहता है, इन्हें ठीक कराया जाए। गली के मोड़ पर एक बड़ा कूड़ेदान रखवाया जाए। कूड़ा गाड़ी किस समय आती है, यह भी बताया जाए।",
+  "report": "अधिशासी अधिकारी, नगर पालिका परिषद के निर्देश पर सफाई निरीक्षक एवं अवर अभियंता (विद्युत) द्वारा स्थलीय निरीक्षण किया गया। वार्ड संख्या 9 के मोहल्ला कटरा नयाबाग से दिनांक 21.12.2026 को कूड़ा उठान करा दिया गया है तथा शिकायतकर्ता संतुष्ट है। गली की खराब 7 स्ट्रीट लाइटों में से 4 लाइटें ठीक करा दी गई हैं, शेष 3 लाइटों हेतु सामग्री क्रय की प्रक्रिया प्रगति पर है। वार्ड में डोर-टू-डोर कूड़ा संग्रहण वाहन प्रतिदिन प्रातः 7 बजे से 10 बजे के मध्य आता है। अन्य बिंदुओं के संबंध में संबंधित को आवश्यक निर्देश दे दिए गए हैं। प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "वार्ड से कूड़ा उठवाना", "type": "action", "label": "Unverified",
+     "quote": "दिनांक 21.12.2026 को कूड़ा उठान करा दिया गया है",
+     "why": "The report claims the garbage was lifted and the complainant is satisfied; the citizen has not confirmed."},
+    {"demand_hi": "गली की खराब स्ट्रीट लाइटें ठीक कराना", "type": "action", "label": "Promised later",
+     "quote": "शेष 3 लाइटों हेतु सामग्री क्रय की प्रक्रिया प्रगति पर है",
+     "why": "Only 4 of 7 lights are claimed fixed and the rest are pending; the weakest part decides."},
+    {"demand_hi": "गली के मोड़ पर कूड़ेदान रखवाना", "type": "action", "label": "Deflected",
+     "quote": "अन्य बिंदुओं के संबंध में संबंधित को आवश्यक निर्देश दे दिए गए हैं",
+     "why": "The dustbin is never named; only a generic line covers the other points."},
+    {"demand_hi": "कूड़ा गाड़ी आने का समय", "type": "information", "label": "Addressed",
+     "quote": "प्रतिदिन प्रातः 7 बजे से 10 बजे के मध्य आता है",
+     "why": "The report gives the collection time that was asked for."}
+  ]
+}

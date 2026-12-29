@@ -1,0 +1,249 @@
+/* BharatSathi base styles: tokens, text, buttons, forms, messages, paper (stamps and folds: stamps.css).
+   The look (DESIGN.md, light theme of 2026-12-29): a calm, light page in the spirit of the MetalForge
+   website templates the user pointed to (only the feel: warm off-white ground, deep navy ink, big
+   headings, one idea per section, soft slow motion; no code, image or text was taken from it).
+   Kept from before: white paper sheets, blue rules under the report's own words, verdicts as
+   rectangular rubber stamps, an ink-block main button, square corners.
+   Rules kept: big text, WCAG AA contrast (every pair below was measured), tap targets of 48px or
+   more, ONE filled button per screen, and colour is never the only signal (every stamp has an icon
+   and words). System fonts only, so it works offline. */
+
+:root {
+  /* Ground, paper and ink. Measured contrast: ink on ground 14.7:1, on paper 15.7:1, on paper-2
+     13.6:1, on tint 13.4:1; ink-2 on ground 7.3:1, on paper 7.9:1, on tint 6.7:1; link on ground
+     7.5:1, on tint 6.9:1; paper on ink 15.7:1; saffron-ink on ground 6.0:1. */
+  --ground: #FAF7F1;        /* the page: a warm off-white */
+  --paper: #FFFFFF;         /* sheets, fields, cards */
+  --paper-2: #F3EEE4;       /* a second layer inside paper; read-only fields */
+  --saffron-tint: #FDEBD3;  /* the trust strip, the demo badge, the checking scene's band */
+  /* Home's section tints: each section has its own pale ground (css/home.css; the user found one
+     ground everywhere too static, 2026-12-29). Measured on the palest-to-darkest of them, also under
+     the scroll glow at its strongest (css/motion.css): ink 11.8:1 or more, ink-2 5.9:1, link
+     6.0:1, saffron-ink 4.86:1. White paper still stands off each one. */
+  --tint-dawn: #FBF1EA;    --tint-sand: #F6EEDF;   --tint-mist: #EBF1F7;  --tint-sage: #ECF3EB;
+  --tint-apricot: #FCEDDF; --tint-lilac: #F1EFF8;  --tint-aqua: #E8F3F2;
+  --ink: #13233F;           /* all main text, the main button: a deep navy */
+  --ink-2: #46526A;         /* secondary text, on paper and on the ground */
+  --saffron: #E07B1F;       /* the accent: bars, marks, the scan band. Never text (2.8:1) */
+  --saffron-deep: #C9691A;  /* accent lines that must be seen (3.6:1 or more): rings, dividers */
+  --saffron-ink: #9A4600;   /* saffron as TEXT (6.0:1 on the ground), small labels only */
+  --link: #0B4F9C;          /* links and text buttons */
+  --rule: #C9D6EA;          /* ruled lines on paper (decoration only) */
+  --line: #E4DED2;          /* hairlines between items and sections (decoration only) */
+  --edge: rgba(19, 35, 63, 0.13);
+  /* Paper lying on a light table: a faint contact line and a wide, soft shadow (never a hard one). */
+  --shadow: 0 1px 2px rgba(19, 35, 63, 0.06), 0 14px 32px -18px rgba(19, 35, 63, 0.30);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);       /* state changes: 150-200ms */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1); /* a new screen fading up: 480ms */
+  --ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);  /* sections rising into view: about 1s (css/motion.css) */
+  --ease-swap: cubic-bezier(0.2, 0.9, 0.3, 1);  /* the pinned samples swapping: about 0.5s */
+
+  /* Status colours: the text colour on its own tint passes WCAG AA (6.1:1 or more), and on paper
+     and the ground too (6.7:1 or more). */
+  --green: #1B5E20;   --green-bg: #E4F2E5;
+  --amber: #6B4500;   --amber-bg: #FFF1CC;   --amber-line: #9A6A00;
+  --blue: #0B4A8B;    --blue-bg: #E3EDFA;
+  --red: #A8221B;     --red-bg: #FCE8E6;
+  --darkred: #741212;
+  --grey: #37474F;    --grey-bg: #ECEAE4;
+
+  --radius: 0;
+  --tap: 48px;   /* smallest tap target */
+  --main: 56px;  /* the main button */
+  --col: 680px;  /* the reading column of the step screens; Home is wider (frame.css .app--wide) */
+}
+
+* { box-sizing: border-box; }
+/* "hidden" must always win: class rules such as display:flex would otherwise show a hidden element
+   (e.g. the back link on Home). */
+[hidden] { display: none !important; }
+
+/* 112.5% = 18px on a phone with default settings, and it still follows the user's own text size.
+   scroll-padding: a field reached with Tab stops below the pinned listen dock and above the pinned
+   button bar, not behind them. */
+html {
+  font-size: 112.5%; -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 72px; scroll-padding-bottom: 110px;
+  background: var(--ground);
+}
+/* Smooth scrolling for jumps inside a page (a message scrolled into view). A new screen still
+   starts at the top at once (frame.js). Off under reduce motion. */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  font-family: "Nirmala UI", "Noto Sans Devanagari", "Mangal", system-ui, sans-serif;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--ground);
+  caret-color: var(--ink);
+}
+
+/* Selected text in the palette (the strip that is already tint gets the ground colour instead). */
+::selection { background: var(--saffron-tint); color: var(--ink); }
+.trust ::selection { background: var(--paper); }
+
+/* One centred column: full width on a phone, at most --col on a desktop. */
+.wrap { max-width: var(--col); margin: 0 auto; padding: 0 16px; }
+
+a { color: var(--link); text-underline-offset: 3px; }
+/* Big headings (the user's request of 2026-12-29): heavy, plain, no ornament. The size grows with
+   the screen: 1.75rem on a phone, up to 2.5rem on a desktop. Devanagari needs room above and below
+   (the vowel signs), so the line height stays at 1.3 or more. No letter-spacing (it breaks the
+   joined shapes of Devanagari). balance: a two-line heading breaks into even lines. */
+h2 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.3; margin: 0; text-wrap: balance; }
+h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.4; margin: 0; text-wrap: balance; }
+@media (max-width: 380px) { h2 { font-size: 1.6rem; } }
+p { margin: 0; }
+/* Focused by code only (to guide screen readers), never by Tab: no ring. */
+h2:focus, h3:focus, [tabindex="-1"]:focus { outline: none; }
+
+/* Visible keyboard focus everywhere: a thick ink line, 14.7:1 on the ground, 15.7:1 on paper. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.icon { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+
+/* Hidden from sight but not from TalkBack or the keyboard (the photo file input, and words for screen readers only). */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Simple vertical spacing between the children of a block. */
+.stack > * { margin-top: 0; margin-bottom: 0; }
+.stack > * + * { margin-top: 12px; }
+
+/* ---------- paper ---------- */
+/* Every sheet: paper, square, a thin edge and the soft shadow of paper lying on the board. */
+.card, .fold, .quote, .msg, .list-rows, .wait, .feedback-checklist {
+  background: var(--paper); border: 1px solid var(--edge); border-radius: 0; box-shadow: var(--shadow);
+}
+.card { padding: 14px 16px; }
+/* A sheet inside a sheet loses its shadow, so nothing looks stacked twice. */
+.card .fold, .card .quote, .fold .quote, .card .msg { box-shadow: none; }
+
+/* Ruled paper (the signature): the report's own words sit on blue rules. Each rule is the last 1px
+   of a line box (line-height 1.6, so every 1.6em of the text's own size) and starts at the top of
+   the text (content box), so the words stay on their lines at any text size. */
+.quote-text, .full-text, textarea#report {
+  line-height: 1.6;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0, transparent calc(1.6em - 1px), var(--rule) calc(1.6em - 1px), var(--rule) 1.6em);
+  background-origin: content-box;
+  background-clip: padding-box;
+  background-repeat: no-repeat;
+}
+/* In a box that scrolls, the rules scroll with the words. Read-only while a photo is read: the
+   second paper colour, as every read-only box (the id would otherwise outrank textarea[readonly]). */
+textarea#report { background-attachment: local; background-color: var(--paper); }
+textarea#report[readonly] { background-color: var(--paper-2); }
+
+/* ---------- buttons ---------- */
+
+/* The ONE filled main button of a screen: a navy ink block. On hover it goes darker and a saffron
+   bar runs across its full bottom edge (a background, so nothing moves). */
+.btn-main {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: var(--main); padding: 8px 18px;
+  border: 0; border-radius: 0;
+  background: var(--ink) linear-gradient(var(--saffron), var(--saffron)) no-repeat left bottom / 0 3px;
+  color: var(--paper);
+  font: inherit; font-size: 1.1rem; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none;
+  cursor: pointer;
+  transition: background-size 200ms var(--ease), background-color 200ms var(--ease);
+}
+.btn-main:hover { background-color: #0A1528; background-size: 100% 3px; color: var(--paper); }
+.btn-main:active { background-color: #0A1528; }
+/* Busy or off: a lighter ink (paper on it 7.9:1), so it reads as "not now" without turning muddy. */
+.btn-main[disabled] { background-color: var(--ink-2); background-size: 0 3px; cursor: progress; }
+
+/* Big outline buttons: real actions that are not the main one (photo button, "बदलें"). Paper
+   keys lying on the ground get the paper shadow; inside a sheet they lie flat. */
+.btn-outline {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: var(--main); padding: 8px 16px;
+  border: 2px solid var(--ink); border-radius: 0;
+  background: var(--paper); color: var(--ink); box-shadow: var(--shadow);
+  font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.card .btn-outline { box-shadow: none; }
+.btn-outline:hover { background: var(--saffron-tint); }
+.btn-outline:active { background: var(--paper-2); }
+.btn-outline[disabled] { opacity: 0.7; cursor: progress; }
+.btn-small { width: auto; min-height: var(--tap); padding: 4px 14px; font-size: 0.95rem; }
+
+/* The secondary action: underlined text, 48px tall, never looks like the main button. */
+.text-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 4px;
+  border: 0; background: none; color: var(--link);
+  font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px;
+  text-underline-offset: 4px; cursor: pointer;
+}
+.text-link:hover { color: var(--ink); }
+.text-link-center { display: flex; justify-content: center; }
+
+/* Busy: three square bars whose heights move (no turning circle). Static under reduce motion. */
+.spinner {
+  display: inline-block; width: 1em; height: 1em; flex-shrink: 0;
+  background:
+    linear-gradient(currentColor, currentColor) 0 100% / 0.24em 45% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 100% / 0.24em 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / 0.24em 70% no-repeat;
+  animation: bars 0.9s var(--ease) infinite;
+}
+@keyframes bars {
+  0%, 100% { background-size: 0.24em 45%, 0.24em 100%, 0.24em 70%; }
+  33% { background-size: 0.24em 100%, 0.24em 55%, 0.24em 40%; }
+  66% { background-size: 0.24em 65%, 0.24em 35%, 0.24em 100%; }
+}
+
+.loading { display: flex; align-items: center; gap: 10px; padding: 24px 0; color: var(--ink-2); font-weight: 600; }
+
+/* ---------- forms ---------- */
+label, legend { display: block; font-weight: 700; }
+.help { font-size: 0.9rem; color: var(--ink-2); }
+textarea, input[type="text"] {
+  display: block; width: 100%;
+  font: inherit; font-size: 1rem; line-height: 1.6;  /* 16px or more stops phones zooming in */
+  padding: 10px 12px; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: var(--shadow);
+}
+textarea:focus-visible, input[type="text"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+textarea { min-height: 8em; resize: vertical; }
+textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--red); outline-color: var(--red); }
+textarea[readonly] { background-color: var(--paper-2); }
+/* A field inside a sheet lies flat on it. */
+.fold textarea, .fold input[type="text"] { box-shadow: none; }
+/* A label, its box and its help lines. */
+.field > * + * { margin-top: 6px; }
+/* "Remove phone, Aadhaar, address" and similar quiet safety lines (on the ground). */
+.privacy { display: flex; gap: 8px; align-items: flex-start; font-size: 0.9rem; color: var(--ink-2); }
+.privacy .icon { margin-top: 0.2em; }
+
+/* ---------- messages ---------- */
+/* Paper with a full 2px border in the tone's colour and the tone's icon first (no side bar).
+   An empty message box takes no space but stays in the page (NOT display:none, which would take
+   it out of the accessibility tree), so screen readers announce it when text arrives. */
+.msg { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--ink); padding: 10px 14px; }
+.msg:empty { padding: 0; border: 0; background: none; box-shadow: none; }
+#app > .msg:empty, .pinbar > .msg:empty { margin-top: 0; }
+.msg .icon { margin-top: 0.2em; }
+.msg-info { border-color: var(--blue); }
+.msg-info > .icon { color: var(--blue); }
+/* "Done" (saved, copied): the ink check and the words say it, on a plain paper edge. Not green
+   (that is the citizen's हाँ only), and not a heavy ink frame (that means "chosen to hear"). */
+.msg-ok { border: 1px solid var(--edge); }
+.msg-warn { border-color: var(--amber-line); }
+.msg-warn > .icon { color: var(--amber); }
+.msg-error { border-color: var(--red); color: var(--red); font-weight: 700; }
+
+/* Stamps (chips), the demo badge, folds and the report's own words: css/stamps.css. */
+
+/* Reduce motion: everything is still (the spinner bars, the chevron, the button bar). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

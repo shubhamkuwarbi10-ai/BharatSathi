@@ -1,0 +1,140 @@
+/* Tap-to-choose listening (js/listen.js, js/say.js): the pinned listen dock, and the blocks of a
+   screen that can be chosen to hear. Tap a block, then सुनें: only that block is read.
+   Tokens come from base.css. Square everywhere; motion only for state, still under reduce motion. */
+
+/* ---------- the dock ---------- */
+/* The first thing in every screen, pinned to the top while the page scrolls (so सुनें is in reach
+   after scrolling to a block). A white band with a hairline and a soft shadow under it; 56px tall. */
+.dock {
+  position: sticky; top: 0; z-index: 6;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px; margin: 0 -16px; padding: 3px 16px;
+  background: var(--paper); color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 12px 20px -18px rgba(19, 35, 63, 0.45);
+  /* On a desktop the band (white and hairline) runs edge to edge like the top bar, not only under
+     the column: painted as overflow, so no layout change and no side scroll. */
+  border-image: linear-gradient(to top, var(--line) 1px, var(--paper) 1px) fill 0 / 0 / 0 100vmax;
+}
+/* The step bar joins the dock without a gap of ground between the two bands. */
+#app > .dock + .steps { margin-top: 0; }
+
+/* An outline key, never a second filled button: the screen's ONE filled button stays the main one. */
+.dock-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--tap); min-width: 7.2em; padding: 0 16px;
+  border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.2; cursor: pointer;
+  box-shadow: 0 1px 0 rgba(19, 35, 63, 0.10);
+  transition: background-color 150ms var(--ease);
+}
+.dock-btn:hover { background: var(--paper-2); }
+.dock-btn:active { background: var(--saffron-tint); }
+.dock-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.dock-btn .icon { width: 1.25em; height: 1.25em; }
+/* While speaking the key is pressed into the dock: ink frame twice as heavy. */
+.dock.is-speaking .dock-btn { border-width: 3px; padding: 0 15px; background: var(--paper-2); }
+
+/* What a press will read: at most two lines (the dock stays 56px), cut with "…" if the name is
+   longer. aria-live (set in JS). */
+.dock-status {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 0.85rem; font-weight: 700; line-height: 1.3;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  text-wrap: balance; /* two even lines, not one word left alone on the second */
+}
+
+/* Speaking: three small square bars whose heights move (the same family as the busy spinner). */
+.dock-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 0.9em; margin-left: 2px; }
+.dock-bars span {
+  width: 3px; height: 100%; background: currentColor; transform-origin: 50% 100%;
+  animation: dock-bar 0.9s var(--ease) infinite;
+}
+.dock-bars span:nth-child(2) { animation-delay: -0.3s; }
+.dock-bars span:nth-child(3) { animation-delay: -0.6s; }
+@keyframes dock-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+/* ---------- blocks that can be chosen ---------- */
+/* Every block carries a small speaker mark at its top right, in --ink-2 on the ground and on paper.
+   The mark is a CSS mask of icons.js's "speaker" path, so it never adds words or nodes to the block.
+   Room is kept on the right so the mark never sits on text. */
+.say {
+  position: relative; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; /* the ink frame is the feedback, not the browser's flash */
+}
+#app .say { padding-right: 28px; }
+.say::after {
+  content: ""; position: absolute; top: 6px; right: 6px; width: 16px; height: 16px;
+  background-color: var(--ink-2);
+  --say-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3zM16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E");
+  -webkit-mask: var(--say-icon) center / contain no-repeat;
+  mask: var(--say-icon) center / contain no-repeat;
+  pointer-events: none;
+}
+.say:empty::after { display: none; } /* an empty message box shows nothing at all */
+/* Centred blocks keep their words centred: the same room on both sides. A legend is as wide as its
+   words unless told otherwise; full width puts its mark at the right edge like every other block. */
+#app .wait-text.say, #app .demand-stays.say { padding-left: 28px; }
+legend.say { width: 100%; }
+
+/* A mouse shows what can be chosen before the click (the CSC operator's desktop). */
+@media (hover: hover) {
+  .say:not(.is-chosen):hover { outline: 2px dashed var(--ink-2); outline-offset: 2px; }
+}
+/* Keyboard focus on a block is a DASHED ink frame: a solid ink frame means "chosen" only. Focus
+   set by code (tabindex -1, e.g. Home's notice on arrival) keeps base.css's "no ring". */
+.say:focus-visible:not(.is-chosen):not([tabindex="-1"]) { outline: 3px dashed var(--ink); outline-offset: 3px; }
+
+/* Chosen: a 3px ink frame and a small ink tab "चुना" sitting on the frame's top-left corner. The
+   tab straddles the frame line, so it stays in the gap above the block and off the first line. */
+.say.is-chosen { outline: 3px solid var(--ink); outline-offset: 2px; }
+.say.is-chosen::after { background-color: var(--ink); }
+.say.is-chosen::before {
+  content: "चुना"; position: absolute; z-index: 2; top: -17px; left: -5px;
+  height: 20px; padding: 0 7px;
+  background: var(--ink); color: var(--paper);
+  font-size: 0.8rem; font-weight: 800; line-height: 20px; white-space: nowrap;
+  pointer-events: none;
+  animation: say-tab 200ms var(--ease);
+}
+@keyframes say-tab { from { opacity: 0; transform: translateY(3px); } }
+/* A paper block has 10px or more of its own top padding: there the tab sits centred on the frame
+   line, half inside, so it stays clear of the block above (the gap between blocks is 14px). */
+.quote.say.is-chosen::before, .msg.say.is-chosen::before, .list-row.say.is-chosen::before,
+.fold-body.say.is-chosen::before, .card.say.is-chosen::before,
+.feedback-job.say.is-chosen::before, .feedback-checklist.say.is-chosen::before { top: -13px; }
+/* Bare text on the ground (a heading, the check, a line) has no padding of its own: the
+   frame stands further off, so it never touches the heavy Devanagari strokes. */
+.head.say.is-chosen, .demand-check.say.is-chosen, p.say.is-chosen:not(.msg),
+.demand-question > legend.say.is-chosen { outline-offset: 6px; }
+.head.say.is-chosen::before, .demand-check.say.is-chosen::before,
+p.say.is-chosen:not(.msg)::before,
+.demand-question > legend.say.is-chosen::before { top: -21px; left: -9px; }
+/* The question's frame keeps clear of the "हाँ" button under it. */
+.demand-question > legend.say { margin-bottom: 14px; padding-bottom: 2px; }
+
+/* A text box as a block: its label and the box. The mark sits at the end of the label line. */
+#app .say--field { padding-right: 0; }
+.say--field > label { padding-right: 28px; }
+.say--field.is-chosen { outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-bars span { animation: none; transform: none; }
+  .dock-bars span:nth-child(1) { transform: scaleY(0.5); }
+  .dock-bars span:nth-child(3) { transform: scaleY(0.7); }
+  .say.is-chosen::before { animation: none; }
+}
+
+/* ---------- wrappers that exist only so a block holds no button ---------- */
+/* Each keeps the spacing its parent gave these lines before they were wrapped. */
+.field-pair > * + * { margin-top: 6px; }                 /* label + box, as in .field */
+.head > * + * { margin-top: 8px; }                       /* a heading and its lead line */
+.home-card-text {                                        /* a case card's words, above its button */
+  align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+}
+.result-text > * + * { margin-top: 10px; }               /* a result row's words, above its fold */
+.result-text > h3 { font-size: 1.1rem; }
+.demand-check > * + * { margin-top: 8px; }               /* the check label, stamp and meaning */
+.report-pick-info > * + * { margin-top: 8px; }           /* the photo tips under the photo button */
+.wait-text { align-self: stretch; }                      /* the words under the 3D sheet */
+.wait-text > * + * { margin-top: 8px; }

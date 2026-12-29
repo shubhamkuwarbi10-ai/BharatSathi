@@ -1,0 +1,62 @@
+/* Stamps (chips), the demo badge, folds and the report's own words. Split out of base.css only so
+   each file stays short (260 lines at most); it loads right after base.css, so the order of the
+   rules is the same as when they were one file. Tokens come from base.css. */
+
+/* ---------- stamps (chips) ---------- */
+/* A rectangular rubber stamp: 2px outer line, a gap, a 1px inner line (a double rule), icon + words.
+   Outline stamp = the app read it in the report; filled stamp = the citizen said it. */
+.chip {
+  --stamp-bg: var(--paper);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 11px; border: 2px solid currentColor; border-radius: 0;
+  background: var(--stamp-bg);
+  box-shadow: inset 0 0 0 2px var(--stamp-bg), inset 0 0 0 3px currentColor;
+  font-size: 0.92rem; font-weight: 700; line-height: 1.45;
+}
+.chip .icon { width: 1.1em; height: 1.1em; }
+.chip--green { color: var(--green); --stamp-bg: var(--green-bg); }
+.chip--amber { color: var(--amber); --stamp-bg: var(--amber-bg); }
+.chip--blue { color: var(--blue); --stamp-bg: var(--blue-bg); }
+.chip--red { color: var(--red); --stamp-bg: var(--red-bg); }
+.chip--darkred { color: var(--darkred); --stamp-bg: var(--red-bg); }
+.chip--grey { color: var(--grey); --stamp-bg: var(--grey-bg); }
+.chip--neutral { color: var(--grey); --stamp-bg: var(--paper); }
+/* Evidence not found stays dashed, with no inner line, so it never reads as a full stamp. */
+.chip--dashed { border-style: dashed; box-shadow: none; }
+.chip--filled.chip--green { color: var(--paper); --stamp-bg: var(--green); border-color: var(--green); }
+.chip--filled.chip--darkred { color: var(--paper); --stamp-bg: var(--darkred); border-color: var(--darkred); }
+.chip-big { font-size: 1.02rem; padding: 6px 14px; }
+
+/* The "काल्पनिक उदाहरण" badge: a tinted slip with no frame (ink on tint 13.4:1), so it never
+   reads as a framed verdict stamp beside the real ones. */
+.badge-demo {
+  display: inline-block; vertical-align: middle; padding: 1px 8px; border: 0; border-radius: 0;
+  font-size: 0.85rem; font-weight: 600; line-height: 1.6; color: var(--ink); background: var(--saffron-tint);
+}
+
+/* ---------- folds ---------- */
+/* A fold: details/summary with a chevron that turns a quarter on open. */
+.fold > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: var(--tap); padding: 8px 14px; list-style: none;
+  font-weight: 700; color: var(--ink); cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.fold > summary:hover { background: var(--paper-2); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary .icon { transition: transform 200ms var(--ease); }
+.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.fold[open] > summary .icon { transform: rotate(90deg); }
+.fold-body { padding: 12px 14px 14px; }
+.fold-body > * + * { margin-top: 10px; }
+.full-text { white-space: pre-wrap; } /* keep the line breaks of the original */
+
+/* ---------- the report's own words ---------- */
+.quote { margin: 0; padding: 12px 14px 14px; }
+.quote > * + * { margin-top: 6px; }
+.quote-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); }
+.quote-text { font-size: 1.02rem; font-weight: 600; white-space: pre-wrap; color: var(--ink); }
+/* Inside a fold the quote is just the ruled words. */
+.fold .quote { padding: 0; border: 0; background: none; }
+
+.small { font-size: 0.85rem; color: var(--ink-2); }

@@ -1,0 +1,21 @@
+{
+  "id": "dev_007",
+  "synthetic": true,
+  "split": "dev",
+  "title": "खेत की पैमाइश और खतौनी में नाम",
+  "department": "राजस्व",
+  "patterns": ["transfer", "conditional", "info_partial"],
+  "complaint": "ग्राम नीमखेड़ा में मेरे खेत की मेड़ पड़ोसी ने काटकर अपने खेत में मिला ली है, खेत की पैमाइश कराई जाए। खतौनी में मेरे पिता का नाम गलत लिखा है, उसे सही किया जाए। पैमाइश किस तारीख को होगी, यह भी बताया जाए ताकि मैं मौके पर मौजूद रहूँ।",
+  "report": "प्रकरण की जाँच राजस्व निरीक्षक एवं क्षेत्रीय लेखपाल द्वारा की गई। सीमा विवाद के निस्तारण हेतु शिकायतकर्ता को उत्तर प्रदेश राजस्व संहिता, 2006 की धारा 24 के अंतर्गत उपजिलाधिकारी न्यायालय में वाद प्रस्तुत करने हेतु अवगत करा दिया गया है। खतौनी में नाम की त्रुटि के संशोधन हेतु शिकायतकर्ता द्वारा आवश्यक अभिलेख तहसील कार्यालय में प्रस्तुत करने पर नियमानुसार संशोधन कर दिया जाएगा। पैमाइश की तिथि नियमानुसार निर्धारित की जाएगी। प्रकरण निस्तारित किया जाता है।",
+  "gold_demands": [
+    {"demand_hi": "खेत की पैमाइश कराना", "type": "action", "label": "Deflected",
+     "quote": "उपजिलाधिकारी न्यायालय में वाद प्रस्तुत करने हेतु अवगत करा दिया गया है",
+     "why": "No measurement is ordered; the citizen is sent to file a case in another forum."},
+    {"demand_hi": "खतौनी में पिता के नाम की गलती सुधारना", "type": "action", "label": "Promised later",
+     "quote": "आवश्यक अभिलेख तहसील कार्यालय में प्रस्तुत करने पर नियमानुसार संशोधन कर दिया जाएगा",
+     "why": "Correction is promised only if the citizen submits documents, a conditional future action."},
+    {"demand_hi": "पैमाइश की तारीख बताना", "type": "information", "label": "Deflected",
+     "quote": "पैमाइश की तिथि नियमानुसार निर्धारित की जाएगी",
+     "why": "The specific date asked for is not given; the report only says it will be fixed as per rules."}
+  ]
+}
