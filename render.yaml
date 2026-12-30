@@ -17,11 +17,15 @@ services:
       - key: PYTHON_VERSION
         value: 3.12.8
       # Memory: the first deploy ran out of 512 MB while reading aloud. One ONNX thread (the plan
-      # has 0.1 CPU anyway) and at most two glibc malloc arenas keep Piper's memory flat.
+      # has 0.1 CPU anyway) and at most two glibc malloc arenas keep Piper's memory down.
       - key: PIPER_THREADS
         value: "1"
       - key: MALLOC_ARENA_MAX
         value: "2"
+      # Blocks of 128 KB or more come straight from the OS and go back to it when freed, so one
+      # spoken part's large buffers do not stay in the heap for the next one.
+      - key: MALLOC_MMAP_THRESHOLD_
+        value: "131072"
       # Prints the server's memory after each spoken part (Logs tab); the free plan has no memory graph.
       - key: TTS_LOG_MEMORY
         value: "1"
