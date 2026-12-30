@@ -151,7 +151,31 @@ def synthesize(voice, text: str) -> bytes:
             voice.synthesize_wav(text, wav_file, syn_config=config_cls(length_scale=LENGTH_SCALE))
         else:
             voice.synthesize_wav(text, wav_file)
+    give_memory_back()
     return buffer.getvalue()
+
+
+def _load_trim():
+    """glibc's malloc_trim, or None (Windows, macOS, musl)."""
+    try:
+        import ctypes
+        return ctypes.CDLL("libc.so.6").malloc_trim
+    except (OSError, AttributeError):
+        return None
+
+
+_malloc_trim = _load_trim()
+
+
+def give_memory_back() -> None:
+    """Hand the memory freed by one synthesis back to the OS (Linux with glibc only).
+
+    One part's buffers are freed when it is made, but glibc keeps them in its heap: on Render the
+    server then swung between 235 and 440 MB and peaked at 517 MB (2026-12-30). Serving every large
+    block with mmap (MALLOC_MMAP_THRESHOLD_) fixed that but made each part about 35% slower, so the
+    voice could no longer keep up with playback. One trim per part costs a few milliseconds."""
+    if _malloc_trim is not None:
+        _malloc_trim(0)
 
 
 @router.get("/api/tts")

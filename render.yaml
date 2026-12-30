@@ -22,10 +22,6 @@ services:
         value: "1"
       - key: MALLOC_ARENA_MAX
         value: "2"
-      # Blocks of 128 KB or more come straight from the OS and go back to it when freed, so one
-      # spoken part's large buffers do not stay in the heap for the next one.
-      - key: MALLOC_MMAP_THRESHOLD_
-        value: "131072"
       # Prints the server's memory after each spoken part (Logs tab); the free plan has no memory graph.
       - key: TTS_LOG_MEMORY
         value: "1"
