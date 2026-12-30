@@ -149,6 +149,23 @@ Command-line checker (Phase 1):
 
 Or with your own synthetic text files: `--complaint-file complaint.txt --report-file report.txt`.
 
+## Deploy (Render)
+
+`render.yaml` describes one free Render web service (512 MB RAM) that runs the API and serves the
+frontend from the same address. In Render: **New > Blueprint**, pick this GitHub repository, apply.
+The build installs `piper-tts` and downloads the priyamvada voice; without `ANTHROPIC_API_KEY` the
+offline checker is used (set the key in Render's dashboard only, never in a file).
+
+Memory, measured locally on 2026-12-30 (Windows working set, offline checker): about 75 MB without
+the voice, about 215 MB after loading it and reading 80 parts aloud, 308 MB at the highest moment
+(while the voice loads). Check the real figure in Render's **Metrics** tab after a few सुनें presses.
+
+On the free plan:
+- **Cases are lost** on every restart or new deploy: SQLite sits on the service's temporary disk.
+  Fine for a demo; keeping cases needs a paid disk or a hosted database (`DATABASE_URL`).
+- The service sleeps after 15 minutes without visits; the first visit then takes about a minute.
+- Anyone with the link can use the app and see every case on it. Use only synthetic cases.
+
 ## Tests and evaluation
 
 ```powershell

@@ -280,6 +280,16 @@ Known, not fixed:
   ends at once), so neither voice was heard in this round.
 - The design canvas artifact still shows the old blue look.
 
+## Deploy on Render (2026-12-30; asked for by the user: "deploy the project on render, netlify or vercel and check whether the frontend and backend is taking less than 512 mb")
+
+| Change | Why |
+|---|---|
+| **Render, one web service (`render.yaml`).** The same server runs `/api` and serves `frontend/`, as it does locally. | The app is a long-running Python server with SQLite on disk and a 63 MB voice held in memory. Vercel and Netlify run short serverless functions with a read-only disk, so the API would need rewriting and the voice would reload on cold starts. Render's free web service runs the app unchanged, with the 512 MB limit asked about. |
+| **Piper's ONNX memory arena is off** (`tts.load_lean`). | Measured locally: with the arena on, reading 80 parts of 4 to 20 words took the server from about 75 MB to about 465 MB, near the 512 MB limit. With it off: about 215 MB steady, 308 MB at the highest moment (while the voice loads). Each part takes 0.26 s instead of 0.18 s. |
+| **The deploy installs `piper-tts` and downloads priyamvada at build time.** | The voice is not in git. GPL-3.0 applies when Piper is distributed; running it on a server the team operates is not distribution. The NC voice licence fits a non-commercial demo. |
+
+Known, not fixed: cases are lost on every Render restart (temporary disk), and every visitor sees every case (no accounts). Only synthetic cases belong on the demo.
+
 ## Stack
 
 - Python 3.10+ (tested on 3.12), FastAPI, SQLAlchemy + SQLite.

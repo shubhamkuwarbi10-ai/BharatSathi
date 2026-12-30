@@ -15,6 +15,7 @@ Nothing is ever downloaded here: the voice file is placed by hand (README, "Hind
 """
 import importlib
 import io
+import json
 import logging
 import os
 import threading
@@ -79,6 +80,32 @@ def import_piper():
     return None, None
 
 
+def load_lean(voice_cls, path: Path):
+    """The voice with ONNX Runtime's CPU memory arena off.
+
+    PiperVoice.load() keeps the arena on. The arena grows to fit every new text length and never
+    gives memory back: measured 2026-12-30 with priyamvada, 80 parts of 4 to 20 words took the
+    process from about 145 MB to about 430 MB. With the arena off it stayed at about 148 MB, for
+    0.26 s per part instead of 0.18 s. That keeps the app under a 512 MB host (Render's free tier).
+    PiperVoice is a dataclass (config + session), so the session is built here the way load() does.
+    If a later piper-tts changes that, its own load() is used instead."""
+    fields = getattr(voice_cls, "__dataclass_fields__", {})
+    try:
+        import onnxruntime
+        config_cls = importlib.import_module(voice_cls.__module__.rsplit(".", 1)[0] + ".config").PiperConfig
+    except (ImportError, AttributeError, ValueError):
+        config_cls = None
+    if config_cls is None or "session" not in fields or "config" not in fields:
+        return voice_cls.load(str(path))
+    options = onnxruntime.SessionOptions()
+    options.enable_cpu_mem_arena = False
+    options.enable_mem_pattern = False
+    with open(f"{path}.json", "r", encoding="utf-8") as config_file:
+        config = config_cls.from_dict(json.load(config_file))
+    session = onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+    return voice_cls(config=config, session=session)
+
+
 def get_voice():
     """The loaded voice, or None. Loaded on first use (a second or two), then kept in memory."""
     global _voice, _voice_path, _failed
@@ -98,7 +125,7 @@ def get_voice():
         if voice_cls is None:
             return None
         try:
-            voice = voice_cls.load(str(path))
+            voice = load_lean(voice_cls, path)
         except Exception:  # a half-downloaded or wrong file: no Piper, the browser's voice is used
             log.exception("Piper could not load the voice %s", path)
             _failed = key

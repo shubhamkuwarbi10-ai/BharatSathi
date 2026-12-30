@@ -1,0 +1,24 @@
+# Render Blueprint: one free web service (512 MB RAM) runs the API and serves frontend/.
+# README, "Deploy (Render)". Decision: docs/DECISIONS.md ("Deploy on Render").
+services:
+  - type: web
+    name: bharatsathi
+    runtime: python
+    plan: free
+    # The Piper voice is not in git (models/ is ignored), so the build installs piper-tts and
+    # downloads priyamvada from huggingface.co/rhasspy/piper-voices (CC BY-NC-SA 4.0, credited in the app).
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      pip install piper-tts==1.9.3 &&
+      python -m piper_tts.download_voices hi_IN-priyamvada-medium --data-dir models/piper
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # auto = Claude when ANTHROPIC_API_KEY is set, else the offline rule-based checker.
+      - key: LLM_PROVIDER
+        value: auto
+      # Set in Render's dashboard only if the team wants Claude; never in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false
