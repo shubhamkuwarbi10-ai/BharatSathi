@@ -161,12 +161,13 @@ frontend from the same address. In Render: **New > Blueprint**, pick this GitHub
 The build installs `piper-tts` and downloads the priyamvada voice; without `ANTHROPIC_API_KEY` the
 offline checker is used (set the key in Render's dashboard only, never in a file).
 
-Memory, measured on Render's free plan on 2026-12-30 (offline checker, the voice loaded, 80 parts
-of 4 to 20 words read aloud): about 205-213 MB steady, 353 MB at the highest moment, under the
-512 MB limit. The free plan has no memory graph: `TTS_LOG_MEMORY=1` (set in `render.yaml`) prints a
+Memory, measured on Render's free plan on 2026-12-30 (offline checker, the voice loaded, parts of
+4 to 20 words read aloud): about 197 MB steady, 312 MB at the highest moment, under the 512 MB limit.
+The free plan has no memory graph: `TTS_LOG_MEMORY=1` (set in `render.yaml`) prints a
 `tts memory:` line after each spoken part in the **Logs** tab (`VmRSS` now, `VmHWM` the highest so far).
-Three settings in `render.yaml` keep it there; without them the first deploy ran out of memory:
-`PIPER_THREADS=1`, `MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=131072`.
+Three things keep it there; without them the first deploy ran out of memory:
+`PIPER_THREADS=1` and `MALLOC_ARENA_MAX=2` in `render.yaml`, and `malloc_trim(0)` after each spoken
+part (`backend/tts.py`, Linux only).
 
 On the free plan:
 - **Cases are lost** on every restart or new deploy: SQLite sits on the service's temporary disk.
