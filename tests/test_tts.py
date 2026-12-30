@@ -7,12 +7,13 @@ not installed (README, "Hindi voice").
 """
 import io
 import json
+import time
 import wave
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import tts
+from backend import tts, tts_premake
 from backend.config import ROOT
 from backend.main import INVALID_INPUT_MSG, app
 
@@ -56,6 +57,8 @@ def fresh(monkeypatch, tmp_path):
     FakeVoice.loads, FakeVoice.texts, FakeVoice.configs = 0, [], []
     FakeVoice.fail_load = FakeVoice.fail_speak = False
     monkeypatch.setenv("PIPER_VOICE", str(tmp_path / "hi_IN-test-medium.onnx"))
+    monkeypatch.setenv("TTS_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setenv("TTS_PREMADE_DIR", str(tmp_path / "premade"))
     yield
     tts.reset()
 
@@ -204,3 +207,92 @@ def test_the_real_priyamvada_voice_speaks_when_it_is_installed(client, monkeypat
     with wave.open(io.BytesIO(response.content)) as wav_file:
         assert wav_file.getframerate() == 22050
         assert wav_file.getnframes() / wav_file.getframerate() > 1.0  # real speech, not a silent stub
+
+
+# ------------------------------------------------------------ audio made ahead
+
+def wait_for(check, seconds=5.0):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def test_prepared_parts_are_made_in_the_background_and_then_served_without_waiting(client, fake_piper):
+    texts = ["पहला वाक्य।", "दूसरा वाक्य।", "पहला वाक्य।"]  # a repeat is queued once
+    response = client.post("/api/tts/prepare", json={"client": "page-1", "texts": texts})
+    assert response.status_code == 202
+    assert response.json() == {"queued": 2, "ready": 0}
+    assert wait_for(lambda: len(FakeVoice.texts) == 2)
+    assert FakeVoice.texts == ["पहला वाक्य।", "दूसरा वाक्य।"]  # in reading order
+    assert client.post("/api/tts", json={"text": "दूसरा वाक्य।"}).status_code == 200
+    assert len(FakeVoice.texts) == 2  # served from what was made, not made again
+    again = client.post("/api/tts/prepare", json={"client": "page-1", "texts": texts})
+    assert again.json() == {"queued": 0, "ready": 2}
+
+
+def test_a_clients_new_list_replaces_its_old_one(client, fake_piper, monkeypatch):
+    monkeypatch.setattr(tts, "start_worker", lambda: None)  # keep the queue still to look at it
+    client.post("/api/tts/prepare", json={"client": "a", "texts": ["एक।", "दो।"]})
+    client.post("/api/tts/prepare", json={"client": "b", "texts": ["तीन।"]})
+    client.post("/api/tts/prepare", json={"client": "a", "texts": ["चार।"]})
+    assert {k: list(v) for k, v in tts._jobs.items()} == {"b": ["तीन।"], "a": ["चार।"]}
+
+
+def test_prepare_skips_bad_parts_and_caps_the_list(client, fake_piper, monkeypatch):
+    monkeypatch.setattr(tts, "start_worker", lambda: None)
+    texts = ["", "क" * (tts.MAX_TTS_CHARS + 1)] + [f"वाक्य {i}।" for i in range(tts.PREPARE_MAX_TEXTS + 10)]
+    response = client.post("/api/tts/prepare", json={"client": "a", "texts": texts})
+    assert response.json()["queued"] == tts.PREPARE_MAX_TEXTS - 2
+
+
+def test_prepare_without_the_voice_is_503(client):
+    response = client.post("/api/tts/prepare", json={"client": "a", "texts": ["एक।"]})
+    assert response.status_code == 503
+    assert response.json()["detail"] == tts.NO_VOICE_MSG
+
+
+def test_a_part_made_before_is_read_from_disk_after_a_restart(client, fake_piper, tmp_path):
+    client.post("/api/tts", json={"text": SENTENCE})
+    assert (tmp_path / "cache" / tts.audio_name(SENTENCE)).is_file()
+    tts.reset()  # memory gone, as after a restart; the disk stays
+    assert client.post("/api/tts", json={"text": SENTENCE}).status_code == 200
+    assert FakeVoice.texts == [SENTENCE]  # made once only
+
+
+def test_the_run_time_cache_on_disk_stays_under_its_limit(client, fake_piper, tmp_path, monkeypatch):
+    monkeypatch.setattr(tts, "CACHE_DISK_MB", 0.01)  # about 10 KB: one 0.1 s part (4.4 KB) fits twice
+    for i in range(5):
+        client.post("/api/tts", json={"text": f"वाक्य {i}।"})
+    assert len(list((tmp_path / "cache").glob("*.wav"))) == 2
+
+
+def test_premake_makes_the_fixed_lines_once_and_the_route_uses_them(client, fake_piper, tmp_path, monkeypatch):
+    lines = tmp_path / "fixed-lines.txt"
+    lines.write_text("पहली पंक्ति।\n\nदूसरी   पंक्ति।\nपहली पंक्ति।\n", encoding="utf-8")
+    monkeypatch.setattr(tts_premake, "LINES_FILE", lines)
+    assert tts_premake.main([]) == 0
+    assert sorted(p.name for p in (tmp_path / "premade").glob("*.wav")) == sorted(
+        tts.audio_name(t) for t in ["पहली पंक्ति।", "दूसरी पंक्ति।"])
+    assert tts_premake.main([]) == 0  # nothing left to make
+    assert len(FakeVoice.texts) == 2
+    tts.reset()
+    assert client.post("/api/tts", json={"text": "दूसरी पंक्ति।"}).status_code == 200
+    assert len(FakeVoice.texts) == 2  # played from premade/
+
+
+def test_premake_without_the_voice_does_not_fail_the_build(tmp_path, monkeypatch, capsys):
+    lines = tmp_path / "fixed-lines.txt"
+    lines.write_text("पहली पंक्ति।\n", encoding="utf-8")
+    monkeypatch.setattr(tts_premake, "LINES_FILE", lines)
+    assert tts_premake.main([]) == 0
+    assert "nothing made" in capsys.readouterr().out
+
+
+def test_the_fixed_lines_file_is_there_and_has_no_case_words():
+    lines = tts_premake.fixed_lines()
+    assert len(lines) > 40
+    assert "जो हिस्सा सुनना है, उसे छुएं, फिर 'सुनें' दबाएं।" in lines  # the hint, said on every screen
+    assert all(len(line) <= tts.MAX_TTS_CHARS for line in lines)

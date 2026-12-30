@@ -7,6 +7,10 @@
  * Part 1 is asked for, played, and part 2 is fetched WHILE part 1 plays, so the first word comes
  * after one short wait instead of after the whole block was made.
  *
+ * Made ahead (2026-12-30): when a screen opens, preparePiper() sends all its parts to
+ * /api/tts/prepare, so the server makes them in the background before सुनें is pressed. On a slow
+ * host that removes most pauses between parts; fixed lines were already made at build time.
+ *
  * Privacy: the text goes only to the server that served this page (the same server that already
  * holds the case), never to an online voice service. The pure part (silentWav) is tested in Node.
  */
@@ -39,6 +43,27 @@ export const piperMaybe = () => state !== false;
 
 // The voice's name once piperReady() has said yes, else null.
 export const piperVoice = () => voiceName;
+
+// ------------------------------------------------------------ made ahead
+
+// One id per page load: the server keeps one list of parts per id and replaces it on the next call.
+const client = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+  ? crypto.randomUUID() : `c${Date.now()}${Math.random().toString(36).slice(2)}`;
+let lastSent = "";
+
+// Ask the server to make these parts now, in this order (the screen's parts, the chosen block's
+// first). Nothing is sent when the server has no Piper voice or the list did not change. Failures
+// are ignored: the parts are then made when they are played, as before.
+export function preparePiper(parts) {
+  if (state === false || !parts.length) return;
+  const key = JSON.stringify(parts);
+  if (key === lastSent) return;
+  piperReady().then((ok) => {
+    if (!ok || key === lastSent) return;
+    lastSent = key;
+    api("/api/tts/prepare", { method: "POST", body: { client, texts: parts } }).catch(() => { lastSent = ""; });
+  });
+}
 
 // ------------------------------------------------------------ a silent clip (pure)
 

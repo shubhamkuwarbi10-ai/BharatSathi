@@ -9,7 +9,7 @@
  */
 import { el, fold } from "./dom.js";
 import { icon } from "./icons.js";
-import { canSpeak, speak, stop } from "./speech.js";
+import { canSpeak, prepare, speak, stop } from "./speech.js";
 import { blockTip, cleanText, fieldText, hintTexts, nextChoice, statusText, tabArrival } from "./say.js";
 
 const providers = new WeakMap(); // block -> (block) => texts; no entry = the block's shown text
@@ -18,6 +18,7 @@ let chosen = null;
 let dock = null;
 let watching = false;
 let undo = null; // { node, prev }: the choice before the last single tap (a double-click undoes it)
+let prepareTimer = null;
 
 // ------------------------------------------------------------ blocks
 
@@ -136,6 +137,26 @@ function setChosen(node) {
   // Written only when it changes: a live region rewritten with the same words is read out again.
   const text = statusText(chosen ? chosen.dataset.sayName : null);
   if (dock.status.textContent !== text) dock.status.textContent = text;
+  if (chosen) schedulePrepare();
+}
+
+// Made ahead: a moment after the screen settles (or a block is chosen), the server is asked to make
+// the audio of everything सुनें could read here: the chosen block first, then the hint, then the
+// blocks top to bottom (js/speech.js prepare). Fixed lines were made at build time already.
+function schedulePrepare() {
+  if (prepareTimer) clearTimeout(prepareTimer);
+  prepareTimer = setTimeout(() => {
+    prepareTimer = null;
+    const app = document.getElementById("app");
+    if (!app) return;
+    const blocks = [...app.querySelectorAll(".say")].filter(seen);
+    const texts = [
+      ...(chosen && seen(chosen) ? textsOf(chosen) : []),
+      ...hintTexts(labelsOnPage()),
+      ...blocks.filter((node) => node !== chosen).flatMap(textsOf),
+    ];
+    prepare(texts);
+  }, chosen ? 150 : 700);
 }
 
 function mark(node, on) {
@@ -163,6 +184,7 @@ function watch() {
       stop();
       setChosen(null);
     }
+    schedulePrepare();
   }).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
 }
 

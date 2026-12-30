@@ -3,6 +3,17 @@
     GET  /api/tts                -> {"available": bool, "voice": "hi_IN-priyamvada-medium" | null, "engine": "piper"}
     POST /api/tts {"text": "…"}  -> audio/wav of that text (one short part; frontend/js/piper.js sends
                                     the parts of a block one by one, so the first part plays quickly)
+    POST /api/tts/prepare {"client": "…", "texts": ["…"]}
+                                 -> 202 {"queued": n, "ready": m}: the parts of the screen now open,
+                                    made in the background before anyone presses सुनें
+
+Audio made ahead (2026-12-30, "make the audio in advance for any deployment"): on a slow host
+(Render's free plan, 0.1 CPU) Piper makes 1 s of speech in about 1.3 s, so a block read part by
+part had pauses of up to 7 s. Two things remove most of them, on any host:
+  1. Fixed lines (the same on every case: titles, the tour, questions, buttons said aloud) are made
+     once at build time by `python -m backend.tts_premake` into <voice folder>/premade/.
+  2. When a screen opens, the browser sends its parts to /api/tts/prepare; one background thread
+     makes them in order, into <voice folder>/cache/. A real सुनें request always goes first.
 
 Why on the server and not in the browser (WASM): the voice is a 63 MB file. A cheap phone on a
 mobile line would have to download it, plus the ONNX runtime, before the first word; here it is
@@ -18,9 +29,11 @@ import io
 import json
 import logging
 import os
+import hashlib
 import threading
+import time
 import wave
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from pathlib import Path
 from typing import Optional
 
@@ -40,7 +53,7 @@ DEFAULT_VOICE = config.ROOT / "models" / "piper" / "hi_IN-priyamvada-medium.onnx
 # One part is at most 20 words (speech.js SPEECH_MAX_WORDS), well under this; a longer text is
 # refused so one request can never keep the CPU busy for minutes.
 MAX_TTS_CHARS = 500
-CACHE_ITEMS = 48  # recent parts kept as WAV bytes (about 15 MB at most): hearing a block again is instant
+CACHE_ITEMS = 48  # recent parts kept in memory as WAV bytes (about 15 MB at most); the rest is read from disk
 LENGTH_SCALE = 1.1  # a little slower than Piper's normal speed, like the browser voice's rate 0.9
 
 NO_VOICE_MSG = "हिंदी आवाज़ (Piper) इस सर्वर पर चालू नहीं है।"
@@ -55,10 +68,27 @@ _voice = None
 _voice_path: Optional[Path] = None
 _failed: Optional[tuple] = None  # (path, size, mtime) of a file that would not load: not retried
 _cache: "OrderedDict[str, bytes]" = OrderedDict()
+_cache_lock = threading.Lock()  # the memory cache is read without waiting for a synthesis
+
+# The background queue: client (one page load) -> its parts, in the order they will be read.
+# Small on purpose: one screen per client, a few clients at a time.
+PREPARE_MAX_TEXTS = 120
+PREPARE_MAX_CLIENTS = 16
+CACHE_DISK_MB = 100  # audio made at run time, on disk; the oldest files go first (premade/ never)
+_jobs: "OrderedDict[str, deque]" = OrderedDict()
+_jobs_cond = threading.Condition()
+_live = 0  # सुनें requests waiting for the voice: the background thread waits for them
+_worker: Optional[threading.Thread] = None
+_generation = 0  # reset() raises it: a background thread from before then ends
 
 
 class TtsIn(BaseModel):
     text: str
+
+
+class PrepareIn(BaseModel):
+    client: str
+    texts: list[str]
 
 
 def voice_file() -> Path:
@@ -137,7 +167,8 @@ def get_voice():
             _failed = key
             return None
         _voice, _voice_path, _failed = voice, path, None
-        _cache.clear()
+        with _cache_lock:
+            _cache.clear()
         log_memory("voice loaded")
         return voice
 
@@ -186,36 +217,221 @@ def tts_status():
     return {"available": voice is not None, "voice": voice_file().stem if voice else None, "engine": "piper"}
 
 
-@router.post("/api/tts")
-def tts(body: TtsIn):
+def clean(text: str) -> str:
+    """The text as it is spoken and stored: one space between words. HTTPException when unusable."""
     try:
-        body.text.encode("utf-8")
+        text.encode("utf-8")
     except UnicodeEncodeError:  # a lone surrogate: espeak-ng would fail on it
         raise HTTPException(status_code=422, detail=BROKEN_MSG) from None
-    text = " ".join(body.text.split())
+    text = " ".join(text.split())
     if not text:
         raise HTTPException(status_code=422, detail=EMPTY_MSG)
     if len(text) > MAX_TTS_CHARS:
         raise HTTPException(status_code=413, detail=TOO_LONG_MSG)
+    return text
+
+
+# ------------------------------------------------------------ audio on disk
+
+def premade_dir() -> Path:
+    """Fixed lines made at build time (backend/tts_premake.py). Never deleted by the server."""
+    raw = os.getenv("TTS_PREMADE_DIR", "").strip()
+    return Path(raw) if raw else voice_file().parent / "premade"
+
+
+def cache_dir() -> Path:
+    """Parts made while the app runs. Lost on a host whose disk is wiped at restart; that is fine."""
+    raw = os.getenv("TTS_CACHE_DIR", "").strip()
+    return Path(raw) if raw else voice_file().parent / "cache"
+
+
+def audio_name(text: str) -> str:
+    """The file name of a text's audio: changes with the voice and the speed, so an old file is never played."""
+    key = f"{voice_file().stem}|{LENGTH_SCALE}|{text}"
+    return hashlib.sha1(key.encode("utf-8")).hexdigest() + ".wav"
+
+
+def lookup(text: str) -> Optional[bytes]:
+    """A text's audio if it was made before (memory, then premade/, then cache/), else None."""
+    with _cache_lock:
+        audio = _cache.get(text)
+        if audio is not None:
+            _cache.move_to_end(text)
+            return audio
+    name = audio_name(text)
+    for folder in (premade_dir(), cache_dir()):
+        try:
+            audio = (folder / name).read_bytes()
+        except OSError:
+            continue
+        remember(text, audio)
+        return audio
+    return None
+
+
+def remember(text: str, audio: bytes) -> None:
+    with _cache_lock:
+        _cache[text] = audio
+        _cache.move_to_end(text)
+        while len(_cache) > CACHE_ITEMS:
+            _cache.popitem(last=False)
+
+
+def save(folder: Path, text: str, audio: bytes) -> None:
+    """Write one part's audio (a half-written file is never read: it is renamed into place)."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        part = folder / (audio_name(text) + ".part")
+        part.write_bytes(audio)
+        os.replace(part, folder / audio_name(text))
+    except OSError:
+        log.warning("could not save a voice part in %s", folder)
+
+
+def trim_cache() -> None:
+    """Keep cache/ under CACHE_DISK_MB: the files used longest ago go first."""
+    try:
+        files = sorted((f.stat().st_mtime, f.stat().st_size, f) for f in cache_dir().glob("*.wav"))
+    except OSError:
+        return
+    total = sum(size for _, size, _ in files)
+    for _, size, path in files:
+        if total <= CACHE_DISK_MB * 1024 * 1024:
+            break
+        try:
+            path.unlink()
+            total -= size
+        except OSError:
+            pass
+
+
+def make(voice, text: str, folder: Optional[Path] = None) -> bytes:
+    """The audio of one part, made now (call with _synth_lock held), kept in memory and on disk."""
+    audio = synthesize(voice, text)
+    remember(text, audio)
+    save(folder or cache_dir(), text, audio)
+    if folder is None:
+        trim_cache()
+    log_memory(f"spoke {len(text)} chars")
+    return audio
+
+
+# ------------------------------------------------------------ the routes
+
+@router.post("/api/tts")
+def tts(body: TtsIn):
+    global _live
+    text = clean(body.text)
     voice = get_voice()
     if voice is None:
         raise HTTPException(status_code=503, detail=NO_VOICE_MSG)
-    with _synth_lock:
-        audio = _cache.get(text)
-        if audio is None:
-            try:
-                audio = synthesize(voice, text)
-            except Exception:
-                log.exception("Piper could not speak a text of %d characters", len(text))
-                raise HTTPException(status_code=500, detail=FAILED_MSG) from None
-            _cache[text] = audio
-            log_memory(f"spoke {len(text)} chars")
-            while len(_cache) > CACHE_ITEMS:
-                _cache.popitem(last=False)
-        else:
-            _cache.move_to_end(text)
+    audio = lookup(text)  # made ahead: answered at once, even while the background thread works
+    if audio is None:
+        with _jobs_cond:
+            _live += 1
+        try:
+            with _synth_lock:
+                audio = lookup(text)  # the background thread may have just made it
+                if audio is None:
+                    try:
+                        audio = make(voice, text)
+                    except Exception:
+                        log.exception("Piper could not speak a text of %d characters", len(text))
+                        raise HTTPException(status_code=500, detail=FAILED_MSG) from None
+        finally:
+            with _jobs_cond:
+                _live -= 1
+                _jobs_cond.notify_all()
     # The text came in a POST body, so no shared cache could key on it anyway; say so plainly.
     return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/api/tts/prepare", status_code=202)
+def tts_prepare(body: PrepareIn):
+    """Queue the parts of the screen now open, in reading order. A client's new list replaces its
+    old one (the citizen moved on). Parts already made are not queued again."""
+    client = body.client.strip()[:64]
+    if not client:
+        raise HTTPException(status_code=422, detail=EMPTY_MSG)
+    if get_voice() is None:
+        raise HTTPException(status_code=503, detail=NO_VOICE_MSG)
+    todo, ready, seen = [], 0, set()
+    for raw in body.texts[:PREPARE_MAX_TEXTS]:
+        try:
+            text = clean(raw)
+        except HTTPException:
+            continue  # one bad part does not stop the rest; /api/tts will say why if it is asked for
+        if text in seen:
+            continue
+        seen.add(text)
+        if lookup(text) is None:
+            todo.append(text)
+        else:
+            ready += 1
+    with _jobs_cond:
+        _jobs.pop(client, None)
+        if todo:
+            _jobs[client] = deque(todo)
+            while len(_jobs) > PREPARE_MAX_CLIENTS:
+                _jobs.popitem(last=False)
+        _jobs_cond.notify_all()
+    if todo:
+        start_worker()
+    return {"queued": len(todo), "ready": ready}
+
+
+def start_worker() -> None:
+    global _worker
+    with _jobs_cond:
+        if _worker is not None and _worker.is_alive():
+            return
+        _worker = threading.Thread(target=work, args=(_generation,), name="tts-prepare", daemon=True)
+        _worker.start()
+
+
+def next_job(generation: int) -> Optional[str]:
+    """The next part to make: clients take turns, one part each. Waits while a सुनें request is
+    waiting for the voice; None after 60 s with nothing to do, or after reset() (the thread then ends)."""
+    with _jobs_cond:
+        while True:
+            if generation != _generation:
+                return None
+            if _jobs and _live == 0:
+                client, queue = next(iter(_jobs.items()))
+                text = queue.popleft()
+                if queue:
+                    _jobs.move_to_end(client)
+                else:
+                    del _jobs[client]
+                return text
+            if not _jobs and not _jobs_cond.wait(timeout=60) and not _jobs:
+                return None
+            if _live:
+                _jobs_cond.wait(timeout=1)
+
+
+def work(generation: int) -> None:
+    """The background thread: makes queued parts one by one."""
+    global _worker
+    while True:
+        text = next_job(generation)
+        if text is None:
+            with _jobs_cond:
+                if generation != _generation or not _jobs:
+                    if _worker is threading.current_thread():
+                        _worker = None
+                    return
+            continue
+        voice = get_voice()
+        if voice is None:
+            continue
+        with _synth_lock:
+            if lookup(text) is None:
+                try:
+                    make(voice, text)
+                except Exception:
+                    log.exception("Piper could not make a prepared part of %d characters", len(text))
+        time.sleep(0)  # let a waiting सुनें request take the voice next
 
 
 def log_memory(event: str) -> None:
@@ -235,7 +451,13 @@ def log_memory(event: str) -> None:
 
 def reset() -> None:
     """Forget the loaded voice and the cache (tests, or after replacing the voice file)."""
-    global _voice, _voice_path, _failed
+    global _voice, _voice_path, _failed, _generation, _worker
+    with _jobs_cond:
+        _jobs.clear()
+        _generation += 1
+        _worker = None
+        _jobs_cond.notify_all()
     with _load_lock, _synth_lock:
         _voice, _voice_path, _failed = None, None, None
-        _cache.clear()
+        with _cache_lock:
+            _cache.clear()

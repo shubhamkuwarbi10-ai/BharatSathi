@@ -7,10 +7,13 @@ services:
     plan: free
     # The Piper voice is not in git (models/ is ignored), so the build installs piper-tts and
     # downloads priyamvada from huggingface.co/rhasspy/piper-voices (CC BY-NC-SA 4.0, credited in the app).
+    # tts_premake then makes the audio of the fixed lines (data/speech/fixed-lines.txt) once, so
+    # they play at once on the 0.1 CPU plan (backend/tts_premake.py).
     buildCommand: >-
       pip install -r requirements.txt &&
       pip install piper-tts==1.9.3 &&
-      python -m piper_tts.download_voices hi_IN-priyamvada-medium --data-dir models/piper
+      python -m piper_tts.download_voices hi_IN-priyamvada-medium --data-dir models/piper &&
+      python -m backend.tts_premake
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:

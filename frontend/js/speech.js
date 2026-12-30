@@ -16,7 +16,7 @@
  * The text helpers at the top are pure (tests/frontend/ checks them with Node).
  */
 import { toast } from "./dom.js";
-import { canPlayAudio, piperMaybe, piperReady, playParts, stopPiper, unlock } from "./piper.js";
+import { canPlayAudio, piperMaybe, piperReady, playParts, preparePiper, stopPiper, unlock } from "./piper.js";
 
 // ------------------------------------------------------------ text -> short utterances (pure)
 
@@ -152,6 +152,12 @@ export function speak(texts, onEnd) {
     else fallBack(parts, myRun);
   });
   return true;
+}
+
+// Let the server make these texts' Piper audio before they are asked for (js/listen.js sends the
+// screen's blocks when it opens). Only the Piper voice needs this: the browser's voice is instant.
+export function prepare(texts) {
+  if (canPlayAudio && piperMaybe()) preparePiper(speechParts(texts));
 }
 
 // The rest of a speech in the browser's voice (Piper is missing, or part i failed). Without a
