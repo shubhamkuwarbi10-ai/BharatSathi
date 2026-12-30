@@ -173,9 +173,66 @@ On the free plan:
 - **Cases are lost** on every restart or new deploy: SQLite sits on the service's temporary disk.
   Fine for a demo; keeping cases needs a paid disk or a hosted database (`DATABASE_URL`).
 - The service sleeps after 15 minutes without visits; the first visit then takes about a minute.
-- The plan has 0.1 CPU, so the Piper voice is slow there: about 3 s for a short part and up to
-  about 15 s for a 20-word part, and about 15 s more for the first part after the service wakes.
+- The plan has 0.1 CPU, so Piper makes 1 s of speech in about 1.3 s there. Audio made ahead
+  (below) hides most of that; about 15 s more for the first part after the service wakes.
 - Anyone with the link can use the app and see every case on it. Use only synthetic cases.
+
+### Audio made ahead (any host)
+
+Two things keep the read-aloud from pausing on a slow server:
+- **Fixed lines** (85 lines that are the same on every case: titles, the home tour, questions,
+  hints) are made once at build time: `python -m backend.tts_premake` (in `render.yaml` and the
+  Oracle script) reads `data/speech/fixed-lines.txt` and writes `models/piper/premade/`. After
+  changing screen text, remake the list: run the app with the demo cases
+  (`python -m backend.seed --reset`) and `node tools/speech_lines.mjs http://127.0.0.1:8000`.
+- **The screen now open**: the browser sends its parts to `/api/tts/prepare` a moment after the
+  screen opens (the chosen block first), and the server makes them in the background. A real
+  सुनें request always goes first. Made parts are kept on disk (`models/piper/cache/`, at most 100 MB).
+
+Measured on Render's free plan on 2026-12-30 (8 parts, played in real time):
+
+| What is read | First word | Longest pause |
+|---|---|---|
+| Fixed lines | 0.5 s | 0 s |
+| Case text, before this change | 4.0 s | 7.0 s |
+| Case text, सुनें 5 s after the screen opened | 0.8 s | 7.1 s (the rest 3 s or less) |
+| Case text, सुनें 15 s after the screen opened | 0.5 s | 3.4 s |
+
+Case text pressed at once still pauses on 0.1 CPU: the server needs about 0.3 s of extra time per
+second of speech, and making it ahead only helps when the screen was open long enough. A host with
+a full CPU core (Oracle below) makes speech faster than it plays. Memory with this change on
+Render: about 191 MB steady, 325 MB at the highest moment.
+
+## Deploy (Oracle Cloud, Always Free)
+
+A free Arm server with 2 dedicated cores and 12 GB, where the voice is faster than playback and the
+cases stay on disk. Oracle asks for a card to check your identity; the Always Free resources are
+not charged. You look after the server yourself (updates, restarts).
+
+1. Sign up at Oracle Cloud Free Tier. The **home region** cannot be changed later (Mumbai or
+   Hyderabad are nearest). If Arm servers are "out of capacity" there, try another availability
+   domain or try again later.
+2. **Create an instance**: image Canonical Ubuntu 24.04, shape `VM.Standard.A1.Flex` with 2 OCPU
+   and 12 GB (Always Free covers up to 4 OCPU and 24 GB in total), a public IP, and your SSH
+   public key.
+3. **Open ports 80 and 443** in Oracle's network: the instance's subnet > Security List > Add
+   Ingress Rules, source `0.0.0.0/0`, TCP, ports 80 and 443.
+4. **Copy the code and run the setup** (from the project folder on your computer; `<IP>` is the
+   instance's public IP):
+
+   ```powershell
+   git archive --format=tar.gz -o bharatsathi.tar.gz HEAD
+   scp bharatsathi.tar.gz ubuntu@<IP>:
+   ssh ubuntu@<IP> "mkdir -p bharatsathi && tar xzf bharatsathi.tar.gz -C bharatsathi && bash bharatsathi/deploy/oracle/setup.sh <IP-with-dashes>.sslip.io"
+   ```
+
+   `deploy/oracle/setup.sh` installs the app, piper-tts, the voice and its fixed lines, a systemd
+   service and Caddy. sslip.io is a free name that points at the IP (`129-154-1-2.sslip.io` is
+   129.154.1.2), so Caddy can get an HTTPS certificate. Without a name the app is on `http://<IP>`.
+   To update later, repeat step 4: the database (`bharatsathi.db`) stays. For the Claude checker, put
+   `ANTHROPIC_API_KEY=...` in `bharatsathi/.env` on the server, then `sudo systemctl restart bharatsathi`.
+
+Oracle may take back an Always Free instance that stays idle for 7 days.
 
 ## Tests and evaluation
 

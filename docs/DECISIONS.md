@@ -291,6 +291,18 @@ Known, not fixed:
 
 Known, not fixed: cases are lost on every Render restart (temporary disk), and every visitor sees every case (no accounts). Only synthetic cases belong on the demo.
 
+## Audio made ahead; Oracle as a second host (2026-12-30; the user: "make the audio in advance for any deployment field , also try oracle")
+
+| Change | Why |
+|---|---|
+| **Fixed lines made at build time** (`backend/tts_premake.py`, `data/speech/fixed-lines.txt`, 85 lines). | Titles, sub-headings, questions and hints are the same on every case; the user heard 5-7 s pauses between a heading and its sub-heading. Made once per deploy (28 s on a laptop, 13 MB), they now play at once: on Render, first word 0.5 s and no pause over 8 parts. |
+| **The list comes from walking the app** (`tools/speech_lines.mjs`): two different cases, every screen; a line both walks sent is fixed. | Most spoken text is built in the browser from the screen (js/listen.js), so the browser is the only place that knows it. Comparing two cases leaves out every case's own words without hand-kept lists. |
+| **The screen now open is made in the background** (`POST /api/tts/prepare`, one thread, reading order, the chosen block first). A real सुनें request goes first; a part already made is answered without waiting for the voice. | On 0.1 CPU speech is made about 1.3x slower than it plays, so the pause total is about 0.3 s per second of speech minus the time the screen was open. Measured on Render: pressed after 15 s, longest pause 3.4 s (was 7.0 s); pressed after 5 s, 7.1 s for the longest last part. Not under 3 s everywhere: that needs more CPU. |
+| **Made parts on disk** (`models/piper/cache/`, 100 MB at most, oldest first) as well as 48 in memory. | Memory stays where it was (Render: 191 MB steady, 325 MB highest); disk is plentiful. |
+| **Oracle Always Free as a second host** (`deploy/oracle/setup.sh`: Ubuntu 24.04, systemd, Caddy, sslip.io name for HTTPS). | 2 dedicated Arm cores and 12 GB, no monthly fee, cases kept on disk. piper-tts 1.9.3 and onnxruntime 1.32 publish Linux Arm (aarch64) wheels. Costs: a card for identity, a server the team looks after, possible reclaim after 7 idle days. Railway was dropped: the user was asked for $5 a month up front. |
+
+Known: the Oracle script is checked only for syntax here; it has not run on an Oracle server yet.
+
 ## Stack
 
 - Python 3.10+ (tested on 3.12), FastAPI, SQLAlchemy + SQLite.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets up BharatSathi on a fresh Ubuntu 24.04 server: Oracle Cloud's Always Free Arm VM
-# (VM.Standard.A1.Flex) or any other Ubuntu 24.04 machine. README, "Deploy (Oracle Cloud)".
+# (VM.Standard.A1.Flex) or any other Ubuntu 24.04 machine. README, "Deploy (Oracle Cloud, Always Free)".
 #
 #   bash deploy/oracle/setup.sh [host name]
 #
@@ -62,7 +62,7 @@ sudo systemctl reload caddy || sudo systemctl restart caddy
 
 echo "== firewall on the server"
 # Oracle's Ubuntu images refuse every port but 22 in iptables. Open 80 and 443 before that rule.
-# (Oracle's own network rules must ALSO allow them: README, "Deploy (Oracle Cloud)", step 4.)
+# (Oracle's own network rules must ALSO allow them: README, "Deploy (Oracle Cloud, Always Free)", step 3.)
 for port in 80 443; do
   sudo iptables -C INPUT -p tcp --dport "$port" -m state --state NEW -j ACCEPT 2>/dev/null \
     || sudo iptables -I INPUT 1 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
