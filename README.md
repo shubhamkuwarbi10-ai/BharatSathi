@@ -156,14 +156,19 @@ frontend from the same address. In Render: **New > Blueprint**, pick this GitHub
 The build installs `piper-tts` and downloads the priyamvada voice; without `ANTHROPIC_API_KEY` the
 offline checker is used (set the key in Render's dashboard only, never in a file).
 
-Memory, measured locally on 2026-12-30 (Windows working set, offline checker): about 75 MB without
-the voice, about 215 MB after loading it and reading 80 parts aloud, 308 MB at the highest moment
-(while the voice loads). Check the real figure in Render's **Metrics** tab after a few सुनें presses.
+Memory, measured on Render's free plan on 2026-12-30 (offline checker, the voice loaded, 80 parts
+of 4 to 20 words read aloud): about 205-213 MB steady, 353 MB at the highest moment, under the
+512 MB limit. The free plan has no memory graph: `TTS_LOG_MEMORY=1` (set in `render.yaml`) prints a
+`tts memory:` line after each spoken part in the **Logs** tab (`VmRSS` now, `VmHWM` the highest so far).
+Three settings in `render.yaml` keep it there; without them the first deploy ran out of memory:
+`PIPER_THREADS=1`, `MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=131072`.
 
 On the free plan:
 - **Cases are lost** on every restart or new deploy: SQLite sits on the service's temporary disk.
   Fine for a demo; keeping cases needs a paid disk or a hosted database (`DATABASE_URL`).
 - The service sleeps after 15 minutes without visits; the first visit then takes about a minute.
+- The plan has 0.1 CPU, so the Piper voice is slow there: about 3 s for a short part and up to
+  about 15 s for a 20-word part, and about 15 s more for the first part after the service wakes.
 - Anyone with the link can use the app and see every case on it. Use only synthetic cases.
 
 ## Tests and evaluation
