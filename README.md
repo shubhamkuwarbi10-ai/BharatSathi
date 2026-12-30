@@ -10,6 +10,9 @@ the portal themselves**. The app never submits to or scrapes any government port
 
 Status: working prototype. All cases in this repo are **synthetic**.
 
+**Live demo: https://bharatsathi-43kd.onrender.com** (Render free plan: the first visit after
+15 idle minutes takes about a minute, and cases are wiped on every restart. Use synthetic cases only.)
+
 - Labels, rules and defaults: [docs/DECISIONS.md](docs/DECISIONS.md) (confirmed by the team on 2026-12-28)
 - Files, API and data formats: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -150,6 +153,8 @@ Command-line checker (Phase 1):
 Or with your own synthetic text files: `--complaint-file complaint.txt --report-file report.txt`.
 
 ## Deploy (Render)
+
+Live: https://bharatsathi-43kd.onrender.com
 
 `render.yaml` describes one free Render web service (512 MB RAM) that runs the API and serves the
 frontend from the same address. In Render: **New > Blueprint**, pick this GitHub repository, apply.
