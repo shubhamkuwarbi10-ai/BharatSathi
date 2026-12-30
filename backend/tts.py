@@ -100,6 +100,12 @@ def load_lean(voice_cls, path: Path):
     options = onnxruntime.SessionOptions()
     options.enable_cpu_mem_arena = False
     options.enable_mem_pattern = False
+    # Render's free plan: 0.1 CPU on a many-core host. By default ONNX Runtime starts one thread per
+    # host core, and each thread's buffers took the server past 512 MB there (2026-12-30). render.yaml
+    # sets PIPER_THREADS=1; empty or 0 = ONNX Runtime's own choice (fastest on a laptop).
+    threads = os.getenv("PIPER_THREADS", "").strip()
+    if threads.isdigit() and int(threads) > 0:
+        options.intra_op_num_threads = options.inter_op_num_threads = int(threads)
     with open(f"{path}.json", "r", encoding="utf-8") as config_file:
         config = config_cls.from_dict(json.load(config_file))
     session = onnxruntime.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
@@ -132,6 +138,7 @@ def get_voice():
             return None
         _voice, _voice_path, _failed = voice, path, None
         _cache.clear()
+        log_memory("voice loaded")
         return voice
 
 
@@ -178,12 +185,28 @@ def tts(body: TtsIn):
                 log.exception("Piper could not speak a text of %d characters", len(text))
                 raise HTTPException(status_code=500, detail=FAILED_MSG) from None
             _cache[text] = audio
+            log_memory(f"spoke {len(text)} chars")
             while len(_cache) > CACHE_ITEMS:
                 _cache.popitem(last=False)
         else:
             _cache.move_to_end(text)
     # The text came in a POST body, so no shared cache could key on it anyway; say so plainly.
     return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
+def log_memory(event: str) -> None:
+    """With TTS_LOG_MEMORY=1 (render.yaml), print the server's resident memory, Linux only.
+    Render's free plan shows no memory graph; this line in its Logs tab is how the 512 MB limit is checked."""
+    if os.getenv("TTS_LOG_MEMORY", "").strip() != "1":
+        return
+    try:
+        with open("/proc/self/status", encoding="ascii") as status:
+            for line in status:
+                if line.startswith(("VmRSS", "VmHWM")):
+                    event += f" {line.split()[0]} {int(line.split()[1]) // 1024} MB"
+    except OSError:
+        return
+    print(f"tts memory: {event}", flush=True)
 
 
 def reset() -> None:
