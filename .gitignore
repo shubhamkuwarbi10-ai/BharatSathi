@@ -23,8 +23,9 @@ models/
 *.onnx.json
 *.wav
 
-# Claude Code: personal settings stay local (.claude/launch.json is shared).
-.claude/settings.local.json
+# Local tool folders: Claude Code settings and the impeccable design notes stay on each computer.
+.claude/
+.impeccable/
 
 # Node, OS and editor files
 node_modules/
@@ -39,8 +40,8 @@ desktop.ini
 *.orig
 *~
 
-# The 2-minute video (brag-output/): only the finished files are kept; frames, screenshots and audio work stay local.
-brag-output/work/
+# The 2-minute video and its work files stay local.
+brag-output/
 
 # CodeGraph index (local, rebuilt by `codegraph init`).
 .codegraph/
