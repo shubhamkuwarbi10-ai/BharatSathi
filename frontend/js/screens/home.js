@@ -1,5 +1,5 @@
 /*
- * Home (#/): a page of full sections, one idea each (the user's request of 2026-12-29):
+ * Home (#/): a page of full sections, one idea each:
  *   1. the hero: what the app is, the 3D sheet being checked, ONE filled button to start;
  *   2. "आपके मामले": the saved cases, each with an outline button that resumes where the citizen
  *      stopped (only when there are some: a first-time visitor sees no empty box);
@@ -57,8 +57,7 @@ export function render(ctx) {
   // Set by Step 2's "मामला सहेजें" and read ONCE: a reload or a later visit does not show it again.
   const savedId = takeSavedNotice();
 
-  // The "not a government app" card above the hero was removed (the user's ask of 2027-01-01). What
-  // is left of it is the AI line, shown only in Claude mode, when the text does go to an AI service.
+  // The AI line, shown only in Claude mode, when the text does go to an AI service.
   const card = sayable(notice(AI_LINE, "info"), tr("सूचना", "Notice"));
   card.classList.add("home-notice");
   card.hidden = true;
@@ -153,7 +152,7 @@ export function render(ctx) {
     own.replaceChildren(...(mine.length ? [cardList(mine, savedId)] : []));
     ownSection.hidden = !mine.length;
     if (demos.length) demoList.replaceChildren(cardList(demos, savedId));
-    demoSection.hidden = !demos.length; // no examples on this server: no empty section
+    demoSection.hidden = !demos.length;
   }
 
   // The link disappears while the list reloads: focus moves to the section heading first, so a
@@ -203,7 +202,7 @@ function caseCard(item, isNew) {
     formatDate(item.created_at),
   ];
   const button = outlineButton({ label: resume.label, href: resume.href });
-  button.append(icon("next")); // the arrow after the words, as on the main button
+  button.append(icon("next"));
   // Several cards can share a label ("माँगों पर बताएं"): TalkBack also reads the case name.
   button.setAttribute("aria-describedby", titleId);
   const text = el("div", { class: "home-card-text" },

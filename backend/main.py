@@ -93,7 +93,7 @@ class ReportIn(BaseModel):
 
 class AnswerIn(BaseModel):
     demand_id: int
-    answer: Answer  # yes / no / unknown
+    answer: Answer
     note: UserText = ""
 
 
@@ -187,7 +187,7 @@ def demand_out(d: db.Demand) -> DemandOut:
 def case_out(case: db.Case) -> CaseOut:
     """Build the Case JSON. Labels and status are computed here on every read."""
     demands = [demand_out(d) for d in case.demands]
-    answered = any(d.answer is not None for d in demands)  # any confirmation for this case
+    answered = any(d.answer is not None for d in demands)
     status = rules.case_status(case.report is not None, [d.shown_label for d in demands], [d.answer for d in demands])
     return CaseOut(
         id=case.id,
@@ -287,7 +287,7 @@ def sniff_image(data: bytes) -> Optional[str]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db.init_db()  # create the tables on startup if they do not exist
+    db.init_db()
     yield
 
 
@@ -333,7 +333,7 @@ async def http_error_handler(request: Request, exc: StarletteHTTPException) -> J
     if isinstance(exc.__cause__, UnicodeDecodeError):
         return JSONResponse(status_code=422, content={"detail": messages_en.pick(request, BROKEN_TEXT_MSG)})
     exc.detail = messages_en.pick(request, exc.detail)  # English only with X-Lang: en, and only a known message
-    return await http_exception_handler(request, exc)  # FastAPI's own handler for everything else
+    return await http_exception_handler(request, exc)
 
 
 @app.get("/api/health", response_model=HealthOut)
@@ -370,7 +370,7 @@ def list_cases(request: Request, session: Session = Depends(db.get_session)):
     stmt = (
         select(db.Case)
         .options(selectinload(db.Case.demands).selectinload(db.Demand.confirmation))
-        .order_by(db.Case.id.desc())  # newest first
+        .order_by(db.Case.id.desc())
     )
     items = []
     for case in session.scalars(stmt):

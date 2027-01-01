@@ -1,10 +1,10 @@
-/* Home's side panels and the wide top bar (the user's sketch of 2027-01-01: website first; the
-   phone layout is discussed later). js/screens/home-panels.js draws the panels, js/frame.js moves
+/* Home's side panels and the wide top bar (website first; the phone layout comes later).
+   js/screens/home-panels.js draws the panels, js/frame.js moves
    the listen dock into the top bar. Below 1200px nothing here changes the layout except that the
    panels come after the page. Tokens from base.css; square corners as everywhere. */
 
 /* ---------- the panels, in any width ---------- */
-/* Smaller and sleeker than the page (the user's ask of 2027-01-01): a lighter system font for the
+/* Smaller and sleeker than the page: a lighter system font for the
    Latin letters (Segoe UI on Windows, the system font elsewhere; Devanagari falls back to Nirmala UI
    or Noto), smaller sizes and weights 600-700 instead of 800. No web font: the page works offline.
    Keys and fields stay at least 44px high. */
@@ -117,7 +117,7 @@
   /* Home: notices | page | sign-in and speaking. The panels span every row of the page and stick
      below the top bar while it scrolls; each scrolls on its own if taller than the window. */
   main#app.app--panels {
-    max-width: none; padding: 0 10px 40px; /* the panels close to the window edges (2027-01-01) */
+    max-width: none; padding: 0 10px 40px; /* the panels close to the window edges */
     display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(260px, 300px);
     column-gap: 48px; align-items: start; /* the same wide gap on both sides of the page */
   }

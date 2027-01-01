@@ -41,7 +41,7 @@ const ROUTES = [
   [/^#\/case\/(\d+)\/feedback$/, feedback, ["id"]],
 ];
 
-let screenId = 0; // goes up on every screen change
+let screenId = 0;
 
 function route() {
   stopSpeaking(); // never keep talking about a screen the citizen has left

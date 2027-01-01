@@ -32,7 +32,7 @@ SOLVED = "रिपोर्ट के अनुसार आपकी समस
     "विभाग ने समाधान करा दिया है।",
     "शिकायत का समाधान किया गया।",
     "समाधान हो चुका है।",
-    # Found by the live test: other words for "solved", and the completed passive "किया जा चुका है".
+    # Other words for "solved", and the completed passive "किया जा चुका है".
     "आपकी समस्या का समाधान किया जा चुका है।",
     "समस्या का समाधान कराया जा चुका है।",
     "आपकी समस्या हल हो गई है।",

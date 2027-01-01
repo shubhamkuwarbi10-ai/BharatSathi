@@ -75,8 +75,6 @@ class AnthropicProvider(Provider):
             self._client = anthropic.Anthropic()
         return self._client
 
-    # ---- one request -------------------------------------------------------
-
     def _send(self, system: str, content, schema: dict):
         """One API call. SDK errors become ProviderError with a Hindi message.
 

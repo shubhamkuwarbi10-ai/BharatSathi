@@ -85,10 +85,10 @@ function draw(ctx, c, total) {
   const saveMsg = sayable(msgBox(), tr("संदेश", "Message")); // a failed save right above the button that failed
 
   function choose(value) {
-    if (value === picked) return; // pressing the chosen one again changes nothing
+    if (value === picked) return;
     picked = value;
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(choices[i].value === value)));
-    keep(); // stored the moment it is tapped
+    keep();
     setMsg(pickMsg, "");
   }
 
@@ -181,7 +181,7 @@ function draw(ctx, c, total) {
 
   const noteFold = fold(tr("कुछ और लिखना है? (चाहें तो)", "Want to add something? (optional)"),
     sayField(el("div", {}, el("label", { for: "demand-note" }, tr("असल में क्या हुआ?", "What really happened?")), note), tr("आपकी बात", "Your note")));
-  noteFold.open = Boolean(note.value); // a note already written stays in sight
+  noteFold.open = Boolean(note.value);
 
   const ev = evidenceFor(d, c.report_unclear);
   showScreen(

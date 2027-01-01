@@ -40,7 +40,7 @@ _ABBREVIATIONS = {
     "ई",    # ईस्वी / इंजीनियर: "2026 ई. में", "जे. ई."
     # Office names that also come alone ("अधि. अभियंता"); none of them ends a Hindi sentence.
     # "ए" and "क" start "ए. ई." (सहायक अभियंता) and "क. अभि." (कनिष्ठ अभियंता): the chain rule
-    # below no longer looks ahead, so they are listed.
+    # below does not look ahead, so they are listed.
     "लो", "जे", "एस", "डी", "एम", "अधि", "अभि", "अ", "खं", "न", "पा", "ए", "क",
 }
 # Short words that end many Hindi sentences: a full stop after one of them is a real end.

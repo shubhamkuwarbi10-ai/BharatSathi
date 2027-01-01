@@ -71,7 +71,7 @@ function cutWords(piece) {
   return out;
 }
 
-// Piper's own pauses are the wrong way round (measured 2027-01-01): "।" leaves 0.14 s of silence,
+// Piper's own pauses are the wrong way round: "।" leaves 0.14 s of silence,
 // "-", "—" and "(" 0.19-0.31 s. So a "|" (danda typed as a pipe, also in PDF text) and "॥" become
 // "।", and the other marks become a comma (Piper's shortest pause). A colon or dash between two
 // digits (10:30, 2026-27) and a hyphen inside a word (जल-विभाग) stay.
@@ -137,7 +137,7 @@ const HINDI_SCRIPT = /[\u0900-\u097F]/;
 const hasSynth = typeof window !== "undefined"
   && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 export const canSpeak = hasSynth || canPlayAudio;
-let hindiVoice = null, englishVoice = null; // the device voices for Hindi and English
+let hindiVoice = null, englishVoice = null;
 let run = 0; // goes up on every start and stop: an "end" event from an older run is ignored
 let ending = null; // what to call when the speech now playing is over
 

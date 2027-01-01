@@ -488,8 +488,8 @@ def test_end_to_end_labels_answers_and_status():
     assert case_status(True, shown, answers) == "disputed"
 
 
-# ------------------------------------------------------------------ adversarial: bugs found in review, now fixed
-# Kept as regression tests. Tests that expect a retry give the fake provider a second (still bad)
+# ------------------------------------------------------------------ adversarial
+# Tests that expect a retry give the fake provider a second (still bad)
 # answer, so the retry never runs out of scripted answers.
 
 def test_quote_about_a_different_demand_is_not_trusted():
@@ -569,8 +569,6 @@ def test_blank_demands_from_split_are_rejected():
         run(blank, split=["  ", ""])
 
 
-# ------------------------------------------------------------------ fixes after the second review
-
 def test_report_unclear_with_no_entries_keeps_every_demand():
     result, _ = run(output(unclear=True))
     assert [d.demand_hi for d in result.demands] == DEMANDS
@@ -631,7 +629,6 @@ def test_quote_stitched_across_full_stops_in_a_danda_report_is_rejected():
     assert not quote_in_report("करा दिया गया है. नाली निर्माण", report)
 
 
-# ------------------------------------------------------------------ fixes after the third review
 # All sentences are synthetic. Dates are invented.
 
 def wrap(sentence):
@@ -743,7 +740,7 @@ def test_type_rule_on_a_work_claim_keeps_the_work_done_text():
 @pytest.mark.parametrize("demand", ["विद्यालय में शिक्षकों की संख्या बताई जाए", "स्वीकृत सड़कों के नाम बताए जाएं",
                                     "हैंडपंप की मरम्मत कराकर की गई कार्यवाही बताई जाए"])
 def test_other_forms_of_bataya_jaye_are_not_information_markers(demand):
-    # Removed on purpose: "मरम्मत कराकर की गई कार्यवाही बताई जाए" asks for work, and "action" is the safe side.
+    # "मरम्मत कराकर की गई कार्यवाही बताई जाए" asks for work, and "action" is the safe side.
     assert demand_type(demand) == "action"
 
 
@@ -830,7 +827,6 @@ def test_quote_across_a_common_abbreviation_is_found(report, quote, demand):
     assert result.demands[0].evidence_status == "found" and provider.hints == [None]
 
 
-# ------------------------------------------------------------------ fixes after the fourth review
 # All sentences are synthetic. Each safety fix is checked on the fake-provider path (a model that
 # says information / Addressed) and on the default offline path.
 
@@ -1067,7 +1063,6 @@ def test_rule_texts_in_check_case_for_an_information_demand_name_its_buttons():
     assert CONFIRM_NEXT_STEP != CONFIRM_NEXT_STEP_INFO and "ऊपर दी है" not in CONFIRM_NEXT_STEP
 
 
-# ------------------------------------------------------------------ fixes after the fifth review (G1-G13)
 # All sentences are synthetic. G1 (case_status) is tested above with the other case_status tests.
 
 def test_g1_a_check_result_alone_never_resolves_a_case():

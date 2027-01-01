@@ -1,7 +1,7 @@
 /* Motion (js/reveal.js, js/scroll-story.js). Every rule needs html.motion, which is set only when
    the reader has not asked to reduce motion. Without it every element is in its still, final
-   state. The feel follows the MetalForge website template "Orra" that the user pointed to
-   (studied in the browser, not copied): content rises 26px and settles over about a second,
+   state. The feel follows the MetalForge website template "Orra" (studied in the browser, not
+   copied): content rises 26px and settles over about a second,
    samples swap with a short fade, slide and blur, a rail of ticks shows progress. Nothing loops,
    and the page never scrolls by itself or changes how fast the wheel scrolls. */
 

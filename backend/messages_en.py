@@ -71,7 +71,7 @@ def pick(request: Request, hindi):
 
 
 # ---------------------------------------------------------------------------
-# The check's own fixed sentences (2027-01-01)
+# The check's own fixed sentences
 # ---------------------------------------------------------------------------
 # The offline check, and the rules that replace a model's text, write an explanation, a next step and
 # a rule note that are always one of the fixed sentences below. Those are the app's words, so they

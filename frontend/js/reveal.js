@@ -1,6 +1,5 @@
 /*
- * Soft motion (the user's request of 2026-12-29: "smooth animation", with the MetalForge website
- * as the example; only its feel and mechanics were taken, no code). Done by CSS (css/motion.css):
+ * Soft motion, done by CSS (css/motion.css):
  *   - each new screen fades up a little as it appears (.is-entering);
  *   - Home's sections rise into place as they scroll into view (.reveal -> .is-in);
  *   - the scroll-linked effects of js/scroll-story.js (the hero leaving, the statement inking in,

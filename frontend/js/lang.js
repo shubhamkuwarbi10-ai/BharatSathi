@@ -1,6 +1,6 @@
 /*
- * Hindi or English for everything the app itself writes (the user's ask of 2027-01-01: a switch on
- * the page, never the browser's language setting). Hindi is the default.
+ * Hindi or English for everything the app itself writes: a switch on the page, never the browser's
+ * language setting. Hindi is the default.
  *
  * The language is fixed for one page load: the switch saves the choice in THIS tab (sessionStorage,
  * never localStorage: CSC centres share computers, see js/store.js) and reloads, so even text made
@@ -25,7 +25,6 @@ function saved() {
 export const LANG = saved() === "en" ? "en" : "hi";
 export const isEn = LANG === "en";
 
-// The text in the chosen language: tr("सुनें", "Listen").
 export const tr = (hi, en) => (isEn ? en : hi);
 
 // ponytail: without sessionStorage (some private modes) the choice is not kept and the page stays

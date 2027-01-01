@@ -30,7 +30,6 @@ function remove(key) {
   } catch (err) { /* nothing to do */ }
 }
 
-// ---- Step 1: the complaint text and its optional short name, before any case exists.
 export function getComplaint() {
   return read("complaint") || { text: "", title: "" };
 }
@@ -52,7 +51,7 @@ export function clearReport(scope) {
 // ---- Step 2, new case: the case made by the first POST /api/cases, so a retry after a timeout
 // reuses it and never makes a second copy. It belongs to the complaint text it was made from.
 export function getNewCase() {
-  return read("newCase"); // { id, complaint } or null
+  return read("newCase");
 }
 export function setNewCase(id, complaint) {
   write("newCase", { id, complaint });
@@ -61,7 +60,6 @@ export function clearNewCase() {
   remove("newCase"); // e.g. the server no longer has that case (404): the next try makes a new one
 }
 
-// The whole "new case" form is done: forget its texts and its case id.
 export function clearNewFlow() {
   remove("complaint");
   remove("report:new");

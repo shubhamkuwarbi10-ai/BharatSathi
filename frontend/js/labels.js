@@ -83,13 +83,11 @@ export function notFoundText(d, unclear) {
 
 // ---- Answers chosen in this tab (store.getAnswers: { "<demand id>": { answer, note } }) vs saved.
 
-// This tab's answer for a demand if there is one, else the saved one, else null.
 export function answerNow(d, local) {
   const mine = local && local[d.id];
   return (mine && mine.answer) || d.answer || null;
 }
 
-// This tab's note if there is one, else the saved one.
 export function noteNow(d, local) {
   const mine = local && local[d.id];
   if (mine && typeof mine.note === "string") return mine.note;
@@ -126,7 +124,6 @@ export function evidenceFor(d, unclear) {
   return { kind: "none", quote: null, meaning: d.explanation_hi || "", text: NOT_MENTIONED_TEXT };
 }
 
-// The verified quote for the result screen's "रिपोर्ट में लिखा है" fold, or null.
 export function verifiedQuote(d) {
   return d.evidence_status === "found" && d.evidence_quote ? d.evidence_quote : null;
 }

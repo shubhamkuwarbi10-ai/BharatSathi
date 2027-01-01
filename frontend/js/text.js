@@ -73,7 +73,7 @@ export const UNCLEAR_WARNING = tr("रिपोर्ट का पाठ सा
 // A Deflected demand the report never mentions (evidence_status "not_required", no quote).
 export const NOT_MENTIONED_TEXT = tr("रिपोर्ट में इस माँग का ज़िक्र नहीं है।", "The report does not mention this demand.");
 
-// A case is "समाधान हुआ" only after the citizen's हाँ on every demand. Word for word since Phase 0.
+// A case is "समाधान हुआ" only after the citizen's हाँ on every demand.
 export const ANSWER_NEEDED_TEXT = tr("हर माँग पर अपना जवाब दें। आपके 'हाँ' के बिना ऐप किसी शिकायत को 'समाधान हुआ' नहीं मानता।", "Give your answer on every demand. Without your 'Yes', the app never counts a complaint as 'Resolved'.");
 // The citizen's answers stay in this app: saving an answer tells the department nothing.
 export const STAYS_HERE_TEXT = tr("आपकी बात सिर्फ़ इस ऐप में रहेगी।", "What you say stays only in this app.");

@@ -13,8 +13,8 @@
 .topbar :focus-visible { outline-offset: -3px; } /* drawn inside the 56px band */
 .topbar-left { justify-self: start; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .topbar-dock:empty { display: none; }
-/* Home stands out at the right end (the user's sketch of 2027-01-01: "a different colour which
-   also pops out"): a saffron key with ink words. Ink on saffron 5.2:1, on the hover tint 7.7:1. */
+/* Home stands out at the right end: a saffron key with ink words. Ink on saffron 5.2:1, on the
+   hover tint 7.7:1. */
 .topbar-right { justify-self: end; grid-column: 3; display: flex; align-items: center; gap: 6px; }
 /* The language switch: a plain outline key, so home stays the one key that pops out. */
 .topbar-lang { border: 2px solid var(--ink); background: var(--paper); font: inherit; font-weight: 800; cursor: pointer; }

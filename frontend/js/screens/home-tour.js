@@ -1,6 +1,5 @@
 /*
- * Home's feature sections (the user's request of 2026-12-29: "divide the page into more sections,
- * each complete section shows one important feature, no cluttering, big headings").
+ * Home's feature sections.
  *
  * One full section per thing the app does, in the order the citizen meets them (the 5 steps), and
  * one for listening. Each has a small step line, a big heading and two plain sentences (one

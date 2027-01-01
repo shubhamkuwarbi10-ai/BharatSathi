@@ -72,7 +72,7 @@ test("Tab into a text box chooses it only going forward with nothing chosen", ()
   const help = { name: "help line below the box" };
   assert.equal(tabArrival(null, box), box); // first stop on the way down: the box
   assert.equal(tabArrival(null, box, true), null); // Shift+Tab never chooses
-  // The review's case: a block below the box was chosen, then Shift+Tab back up to the dock
+  // A block below the box was chosen, then Shift+Tab back up to the dock
   // passes the box. The choice must not change (and सुनें must still read the help line).
   assert.equal(tabArrival(help, box, true), help);
   assert.equal(tabArrival(help, box, false), help); // a forward pass never replaces a choice either

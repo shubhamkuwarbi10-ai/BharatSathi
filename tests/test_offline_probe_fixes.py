@@ -212,7 +212,7 @@ def test_text_that_is_not_hindi_is_still_unclear():
     assert offline_report("work completed as per rules", [DRAIN]).report_unclear
 
 
-# ---------- review round: look-alikes of the fixed patterns (all sentences invented) ----------
+# ---------- look-alikes of the fixed patterns (all sentences invented) ----------
 DELAY = "ट्यूबवेल देर से क्यों लगा"
 
 
@@ -316,7 +316,7 @@ def test_every_spelling_of_the_future_is_a_promise(verb):
 ])
 def test_rarer_spellings_of_the_future_are_promises_too(report):
     # The offline promise markers take their future verbs from hindi_core.FUTURE_VERBS, so these rarer
-    # spellings (once missing from the markers) are a promise too, not "no action".
+    # spellings are a promise too, not "no action".
     assert offline("पुलिया की मरम्मत कराई जाए", report).label == "Promised later"
 
 

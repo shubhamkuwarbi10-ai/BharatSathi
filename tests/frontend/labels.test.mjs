@@ -142,8 +142,8 @@ test("answer words follow the demand type", () => {
   assert.equal(answerText({ demand_type: "weird", answer: "unknown" }), "पता नहीं");
 });
 
-// Speech is now per block (tap a block, then सुनें), so the old whole-screen speech tests below check
-// EVERY block of each screen instead, with the same assertions (changed on purpose, 2026-12-28).
+// Speech is per block (tap a block, then सुनें), so the speech tests below check EVERY block of
+// each screen.
 
 test("no block of a demand screen says solved or reads an unchecked explanation", () => {
   for (const unclear of [false, true]) for (const d of allDemands()) for (const picked of ANSWERS) {
@@ -154,7 +154,7 @@ test("no block of a demand screen says solved or reads an unchecked explanation"
       assert.ok(text, `${name} says something`);
       assert.ok(!text.includes(SOLVED), `${name}: ${JSON.stringify(d)}`);
       if (d.evidence_status === "not_found") assert.ok(!text.includes(EXPLANATION), name);
-      assert.ok(!/[A-Za-z]/.test(text), text); // Hindi only
+      assert.ok(!/[A-Za-z]/.test(text), text);
       assert.ok(!/\d\s*\/\s*\d/.test(text), "no 'slash' between numbers");
     }
   }
@@ -198,7 +198,6 @@ test("a demand list row says its demand and whether it is answered, never a verd
 });
 
 test("the answer-needed line shows only while some demand has no SAVED answer", () => {
-  // Was: list speech says the line only then. The line is now its own block, shown when this is true.
   assert.equal(someUnanswered([demand({ id: 1 }), demand({ id: 2, answer: "yes" })]), true);
   assert.equal(someUnanswered([demand({ id: 1, answer: "no" }), demand({ id: 2, answer: "yes" })]), false);
   assert.equal(someUnanswered([demand({ id: 1, answer: "unknown" })]), false); // पता नहीं is an answer too

@@ -123,7 +123,6 @@ function quads(rects, w = 0) {
   }).join("");
 }
 
-// Each tick as an open three-point line.
 function tickPaths(ticks) {
   return ticks.map((t) => {
     const points = TICK.points.map(([du, dv]) => point(project(t.u + du, t.v + dv, 0.004)));

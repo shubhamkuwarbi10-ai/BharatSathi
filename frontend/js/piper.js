@@ -7,7 +7,7 @@
  * Part 1 is asked for, played, and part 2 is fetched WHILE part 1 plays, so the first word comes
  * after one short wait instead of after the whole block was made.
  *
- * Made ahead (2026-12-30): when a screen opens, preparePiper() sends all its parts to
+ * Made ahead: when a screen opens, preparePiper() sends all its parts to
  * /api/tts/prepare, so the server makes them in the background before सुनें is pressed. On a slow
  * host that removes most pauses between parts; fixed lines were already made at build time.
  *
@@ -41,7 +41,6 @@ export function piperReady() {
 // false only once the server said it has no Piper voice (then the browser's voice is used at once).
 export const piperMaybe = () => state !== false;
 
-// The voice's name once piperReady() has said yes, else null.
 export const piperVoice = () => voiceName;
 
 // ------------------------------------------------------------ made ahead
@@ -53,7 +52,7 @@ let lastSent = "";
 
 // Ask the server to make these parts now, in this order (the screen's parts, the chosen block's
 // first). Nothing is sent when the server has no Piper voice or the list did not change. Failures
-// are ignored: the parts are then made when they are played, as before.
+// are ignored: the parts are then made when they are played.
 export function preparePiper(parts) {
   if (state === false || !parts.length) return;
   const key = JSON.stringify(parts);

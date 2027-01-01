@@ -239,7 +239,7 @@ def quote_supports_gold(gold_quote: Optional[str], system_quote: Optional[str], 
     if find_sentence(system_quote, report) is None:  # the app's own check (too short, not in one sentence)
         return False
     system_words, gold_words = normalise(system_quote).split(), normalise(gold_quote).split()
-    for sentence in report_sentences(report):  # the app's sentences (backend.hindi_text)
+    for sentence in report_sentences(report):
         words = normalise(sentence).split()
         for s0, s1 in _spans(words, system_words):
             for g0, g1 in _spans(words, gold_words):
@@ -329,7 +329,7 @@ def evaluate(cases: list[dict], provider: Provider, mode: str = "gold",
     records, rows = [], []
     for i, case in enumerate(cases, 1):
         gold = case["gold_demands"]
-        # "scored" is always True now (every gold demand is scored); kept for older JSON readers.
+        # "scored" is always True (every gold demand is scored); kept for older JSON readers.
         row = {"id": case["id"], "gold_count": len(gold), "predicted_count": None,
                "predicted_demands": None, "matched_count": None, "extra_demands": None,
                "extra_addressed_unmatched": None, "scored": True, "retried": False, "report_unclear": False, "error": None}

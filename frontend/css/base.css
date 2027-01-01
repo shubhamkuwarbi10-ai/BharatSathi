@@ -1,10 +1,9 @@
 /* BharatSathi base styles: tokens, text, buttons, forms, messages, paper (stamps and folds: stamps.css).
-   The look (DESIGN.md, light theme of 2026-12-29): a calm, light page in the spirit of the MetalForge
-   website templates the user pointed to (only the feel: warm off-white ground, deep navy ink, big
-   headings, one idea per section, soft slow motion; no code, image or text was taken from it).
-   Kept from before: white paper sheets, blue rules under the report's own words, verdicts as
-   rectangular rubber stamps, an ink-block main button, square corners.
-   Rules kept: big text, WCAG AA contrast (every pair below was measured), tap targets of 48px or
+   The look (DESIGN.md): a calm, light page in the spirit of the MetalForge website templates (only
+   the feel: warm off-white ground, deep navy ink, big headings, one idea per section, soft slow
+   motion; no code, image or text was taken from it). White paper sheets, blue rules under the
+   report's own words, verdicts as rectangular rubber stamps, an ink-block main button, square corners.
+   Rules: big text, WCAG AA contrast (every pair below was measured), tap targets of 48px or
    more, ONE filled button per screen, and colour is never the only signal (every stamp has an icon
    and words). System fonts only, so it works offline. */
 
@@ -12,17 +11,17 @@
   /* Ground, paper and ink. Measured contrast: ink on ground 14.7:1, on paper 15.7:1, on paper-2
      13.6:1, on tint 13.4:1; ink-2 on ground 7.3:1, on paper 7.9:1, on tint 6.7:1; link on ground
      7.5:1, on tint 6.9:1; paper on ink 15.7:1; saffron-ink on ground 6.0:1. */
-  --ground: #FAF7F1;        /* the page: a warm off-white */
+  --ground: #FAF7F1;        /* the page */
   --paper: #FFFFFF;         /* sheets, fields, cards */
   --paper-2: #F3EEE4;       /* a second layer inside paper; read-only fields */
   --saffron-tint: #FDEBD3;  /* the trust strip, the demo badge, the checking scene's band */
-  /* Home's section tints: each section has its own pale ground (css/home.css; the user found one
-     ground everywhere too static, 2026-12-29). Measured on the palest-to-darkest of them, also under
+  /* Home's section tints: each section has its own pale ground (css/home.css). Measured on the
+     palest-to-darkest of them, also under
      the scroll glow at its strongest (css/motion.css): ink 11.8:1 or more, ink-2 5.9:1, link
      6.0:1, saffron-ink 4.86:1. White paper still stands off each one. */
   --tint-dawn: #FBF1EA;    --tint-sand: #F6EEDF;   --tint-mist: #EBF1F7;  --tint-sage: #ECF3EB;
   --tint-apricot: #FCEDDF; --tint-lilac: #F1EFF8;  --tint-aqua: #E8F3F2;
-  --ink: #13233F;           /* all main text, the main button: a deep navy */
+  --ink: #13233F;           /* all main text, the main button */
   --ink-2: #46526A;         /* secondary text, on paper and on the ground */
   --saffron: #E07B1F;       /* the accent: bars, marks, the scan band. Never text (2.8:1) */
   --saffron-deep: #C9691A;  /* accent lines that must be seen (3.6:1 or more): rings, dividers */
@@ -83,11 +82,10 @@ body {
 ::selection { background: var(--saffron-tint); color: var(--ink); }
 .trust ::selection { background: var(--paper); }
 
-/* One centred column: full width on a phone, at most --col on a desktop. */
 .wrap { max-width: var(--col); margin: 0 auto; padding: 0 16px; }
 
 a { color: var(--link); text-underline-offset: 3px; }
-/* Big headings (the user's request of 2026-12-29): heavy, plain, no ornament. The size grows with
+/* Big headings: heavy, plain, no ornament. The size grows with
    the screen: 1.75rem on a phone, up to 2.5rem on a desktop. Devanagari needs room above and below
    (the vowel signs), so the line height stays at 1.3 or more. No letter-spacing (it breaks the
    joined shapes of Devanagari). balance: a two-line heading breaks into even lines. */
@@ -109,7 +107,6 @@ h2:focus, h3:focus, [tabindex="-1"]:focus { outline: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* Simple vertical spacing between the children of a block. */
 .stack > * { margin-top: 0; margin-bottom: 0; }
 .stack > * + * { margin-top: 12px; }
 
@@ -215,7 +212,6 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
 textarea[readonly] { background-color: var(--paper-2); }
 /* A field inside a sheet lies flat on it. */
 .fold textarea, .fold input[type="text"] { box-shadow: none; }
-/* A label, its box and its help lines. */
 .field > * + * { margin-top: 6px; }
 /* "Remove phone, Aadhaar, address" and similar quiet safety lines (on the ground). */
 .privacy { display: flex; gap: 8px; align-items: flex-start; font-size: 0.9rem; color: var(--ink-2); }

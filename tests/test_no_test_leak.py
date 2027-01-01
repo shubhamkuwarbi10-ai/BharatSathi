@@ -45,14 +45,14 @@ TEST_FILES = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glo
 # Test-only dates allowed in ONE unit-test file, each with the reason it is no copy (e.g. an invented
 # date that happens to match a test case). Format, date as "d.m.yyyy":
 #   ("tests/test_x.py", "7.3.2028"): "invented for the date-format test, not taken from a case",
-# Empty: nothing is flagged (the one known date, in tests/test_offline.py, was replaced by its owner).
+# Empty: nothing is flagged.
 TEST_DATE_ALLOWED: dict[tuple[str, str], str] = {}
 
 # Hindi 4-word phrases allowed in ONE file although only a test case has them word for word,
 # because a dev case has the same generic phrase in another form. Each entry names that dev case
 # and its text; test_allowed_phrases_have_dev_support checks the dev case really holds it. Format:
 #   ("backend/checker.py", "<4-word phrase>"): ("dev_002", "<the dev case's wording>"),
-# Empty: nothing is flagged (checker.py's old comment example was reworded by its owner).
+# Empty: nothing is flagged.
 HI_ALLOWED: dict[tuple[str, str], tuple[str, str]] = {}
 
 

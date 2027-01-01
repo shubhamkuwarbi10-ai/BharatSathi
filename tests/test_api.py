@@ -145,7 +145,6 @@ def test_create_with_report_is_disposed(client):
     assert [d["shown_label"] for d in case["demands"]] == ["Unverified", "Promised later", "Addressed"]
     assert all(d["evidence_status"] == "found" for d in case["demands"])
     assert all(d["answer"] is None and d["note"] == "" for d in case["demands"])
-    # Reading the case again gives the same result.
     assert client.get(f"/api/cases/{case['id']}").json() == case
 
 

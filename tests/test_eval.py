@@ -322,8 +322,8 @@ class DrainQuoteProvider(GoldProvider):
 
 
 def test_parallel_sentence_does_not_support_gold():
-    # C3: the road quote and the drain quote share 7 of 8 words, so the old >= 50% overlap rule
-    # counted the drain sentence as support for the road demand. Same sentence is now required.
+    # C3: the road quote and the drain quote share 7 of 8 words, so a >= 50% overlap rule would count
+    # the drain sentence as support for the road demand. Same sentence is required.
     drain, road = (g["quote"] for g in PARALLEL["gold_demands"])
     assert run_eval.quotes_agree(road, drain)  # the rough proxy (metric 5 only) still says yes
     assert not run_eval.quote_supports_gold(road, drain, PARALLEL["report"])
@@ -388,8 +388,8 @@ def test_only_a_shared_edge_word_is_not_support():
 
 @pytest.mark.parametrize("drain_first", [True, False])
 def test_generic_fragment_gives_the_same_answer_in_both_sentence_orders(drain_first):
-    # E1: a fragment found in both sentences used to support whichever demand's sentence came
-    # first. Every occurrence is checked now: it lies inside each gold quote, in both orders.
+    # E1: a fragment found in both sentences must not support whichever demand's sentence comes
+    # first. Every occurrence is checked: it lies inside each gold quote, in both orders.
     first, second = (DRAIN_Q, ROAD_Q) if drain_first else (ROAD_Q, DRAIN_Q)
     case = two_statement_case(f"{first}। {second}। अतः प्रकरण निस्तारित किया जाता है।")
     res = run_eval.evaluate([case], FixedQuotesProvider([case], [GENERIC_Q, GENERIC_Q]), mode="gold")
@@ -469,7 +469,7 @@ def test_right_label_with_wrong_evidence_is_caught(cases):
 def test_false_not_mentioned_is_not_backed(cases):
     res = run_eval.evaluate(cases, QuoteVariantsProvider(), mode="gold")
     m = res["metrics"]
-    # The old metric (non-null quotes only) would say 4/4 = 100% here.
+    # A metric over non-null quotes only would say 4/4 = 100% here.
     assert m["judgement_backed"] == nd(5, 6)
     assert m["null_quotes"] == {"total": 2, "allowed_deflected": 2, "rejected": 0}
     assert m["not_mentioned_but_gold_quote"] == 1
@@ -535,7 +535,7 @@ def test_full_mode_pairs_by_text_not_position(cases):
 def test_full_mode_reports_extra_demands(cases):
     res = run_eval.evaluate(cases, ExtraSplitProvider(), mode="full")
     m = res["metrics"]
-    assert m["splitting"]["equal_count"] == nd(0, 2)  # the old code scored neither case
+    assert m["splitting"]["equal_count"] == nd(0, 2)
     assert m["label_accuracy"] == nd(6, 6)  # extras are not scored, gold demands all are
     assert m["splitting"]["extra_predicted"] == 2
     assert res["cases"][1]["extra_demands"] == [{"demand_hi": EXTRA_DEMAND, "shown": "Deflected", "counted_for": []}]
@@ -597,8 +597,8 @@ class OneBadCaseProvider(GoldProvider):
 
 @pytest.mark.parametrize("drop", [False, True])
 def test_splitter_missing_the_bad_demand_does_not_hide_it(drop):
-    # The old eval printed 1/60 NOT PROVEN without the drop and "0/59 ... OK" with it, although
-    # in both runs the app shows case s_000 as resolved. Now both runs give the same 1/60.
+    # Dropping the bad demand must not turn 1/60 NOT PROVEN into "0/59 ... OK": in both runs the app
+    # shows case s_000 as resolved, so both runs give the same 1/60.
     cases = ration_cases(60)
     res = run_eval.evaluate(cases, OneBadCaseProvider(cases, drop=drop), mode="full")
     m = res["metrics"]
@@ -660,8 +660,8 @@ class DuplicateAddressedProvider(GoldProvider):
 
 @pytest.mark.parametrize("count", [60, 100])
 def test_extra_card_shown_addressed_counts_for_the_evasive_demand(count):
-    # E3: pairing gives gold #2 the Deflected copy; the Addressed copy used to be an unscored extra,
-    # and metric 2 said 0/60. The citizen sees it as answered, so it counts as shown Addressed.
+    # E3: pairing gives gold #2 the Deflected copy, and the Addressed copy is an extra. The citizen
+    # sees it as answered, so it counts as shown Addressed.
     cases = ration_cases(count)
     res = run_eval.evaluate(cases, DuplicateAddressedProvider(cases), mode="full")
     m = res["metrics"]
@@ -734,8 +734,8 @@ def test_may_be_reworded_uses_the_apps_synonyms():
 
 
 def test_extra_card_reworded_with_synonyms_counts_for_the_evasive_demand():
-    # NEW 1: the old eval needed a shared stem, said 0/200 ... OK and listed the card only as
-    # "not scored", although the citizen sees the evasive water demand answered.
+    # NEW 1: with no shared stem the card must not be left "not scored" (0/200 ... OK): the citizen
+    # sees the evasive water demand answered.
     cases = water_cases(100)
     res = run_eval.evaluate(cases, ExtraAddressedProvider(cases, SYNONYM_COPY, "पेयजल आपूर्ति का विवरण कार्यालय में उपलब्ध है"),
                             mode="full")
@@ -814,14 +814,14 @@ def test_evasive_verdict():
 
 @pytest.mark.parametrize("k, n", [(0, 59), (1, 93), (2, 124)])
 def test_printed_bound_of_5_0_is_never_ok(k, n):
-    # C1: these true bounds lie in [4.95%, 5%). The old report printed "5.0% ... OK".
+    # C1: these true bounds lie in [4.95%, 5%): printed as "5.0%", they must never read OK.
     upper = run_eval.clopper_pearson_upper(k, n)
     assert 0.0495 <= upper < 0.05
     assert run_eval.bound_text(upper) == "5.0%" and run_eval.evasive_verdict(k, n) != "OK"
 
 
 def test_clopper_pearson_upper_bound_for_large_n():
-    # E7: math.comb overflowed a float above n of about 1030; the pmf is now summed in log space.
+    # E7: math.comb overflows a float above n of about 1030, so the pmf is summed in log space.
     from decimal import Decimal, getcontext
     getcontext().prec = 60
     cp = run_eval.clopper_pearson_upper
@@ -838,7 +838,7 @@ def test_clopper_pearson_upper_bound_for_large_n():
 
 
 def test_printed_rate_and_verdict_agree():
-    # E4: 5/101 = 4.95% used to print "5.0%" next to NOT PROVEN, and 96/113 = 84.96% "85.0%" next to
+    # E4: at 0.1%, 5/101 = 4.95% prints "5.0%" next to NOT PROVEN, and 96/113 = 84.96% "85.0%" next to
     # MISSED. Verdict rates print to 0.01%, rounded towards the worse side, and the verdict reads them.
     assert run_eval.rate_text(nd(5, 101), round_up=True) == "5/101 = 4.96%"
     assert run_eval.evasive_verdict(5, 101) == "NOT PROVEN (too few cases)"
@@ -900,7 +900,7 @@ def test_format_report_and_save(cases, tmp_path):
     assert path.name.startswith("test_fake-gold_gold_") and path.suffix == ".json"
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["metrics"]["label_accuracy"] == nd(6, 6) and len(saved["records"]) == 6
-    # The new metrics and per-demand fields are saved too.
+    # The metrics and per-demand fields are saved too.
     for key in ("label_with_quote", "judgement_backed", "evasive_as_addressed_upper95",
                 "evasive_as_addressed_cases", "not_mentioned_but_gold_quote", "unmatched_demands",
                 "evasive_as_addressed_upper95_pct", "evasive_missed_by_splitter", "evasive_coverage",
@@ -950,7 +950,7 @@ def test_claude_on_test_split_is_flagged_not_held_out(cases_dir, tmp_path, monke
 
 
 def test_cases_dir_named_test_is_the_test_split(tmp_path, monkeypatch, capsys):
-    # E2: --cases-dir .../test without --split test used to run and save as split "dev", with no warning.
+    # E2: --cases-dir .../test without --split test must not run and save as split "dev" with no warning.
     folder = tmp_path / "data" / "cases" / "test"
     folder.mkdir(parents=True)
     (folder / "t_001.json").write_text(json.dumps(CASE_1, ensure_ascii=False), encoding="utf-8")
@@ -990,8 +990,8 @@ class RuleProvider(GoldProvider):
 
 
 def test_rule_changes_by_label():
-    # E8: "code rule Addressed -> Unverified: N" also counted the vague-promise rule (-> Promised
-    # later) and the type rule (no label change). Each is now printed apart.
+    # E8: "code rule Addressed -> Unverified: N" must not count the vague-promise rule (-> Promised
+    # later) or the type rule (no label change). Each is printed apart.
     case = {"id": "t_rules", "synthetic": True, "split": "dev", "patterns": [],
             "complaint": "नई पाइपलाइन कब बिछेगी, यह बताया जाए। हैंडपंप की मरम्मत कराई जाए। स्ट्रीट लाइट लगवाई जाए।",
             "report": "गाँव में नई पाइपलाइन शीघ्र बिछाई जाएगी। हैंडपंप की मरम्मत करा दी गई है।",

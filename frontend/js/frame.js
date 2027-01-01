@@ -31,8 +31,8 @@ export function setFrame({ back = null, trust = true, wide = false, panels = fal
   app().classList.toggle("app--panels", panels);
 }
 
-// On a wide screen (1200px or more: the website layout, the user's sketch of 2027-01-01) the listen
-// dock sits in the top bar, left of the name; on a narrower one it stays pinned above each screen.
+// On a wide screen (1200px or more: the website layout) the listen dock sits in the top bar, left
+// of the name; on a narrower one it stays pinned above each screen.
 const WIDE = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(min-width: 1200px)") : null;
 function placeDock(dock) {
   const slot = document.getElementById("nav-dock");
@@ -104,7 +104,6 @@ export function errorScreen(message, retry) {
   );
 }
 
-// The retry for a failed case load: none when the case does not exist (a retry gets the same 404).
 export function retryUnless404(err, again) {
   return err.status === 404 ? null : again;
 }
@@ -171,8 +170,7 @@ export function mainButton({ label, icon: before, iconEnd, href, onClick, type =
   return el("button", { type, class: "btn-main", onclick: onClick, id }, content);
 }
 
-// Where things end (the user's request of 2026-12-29: "use some line and other indicators that a
-// section or a page has ended"). Both are decoration, hidden from screen readers, and draw in
+// Where a section or a page ends. Both marks are decoration, hidden from screen readers, and draw in
 // calmly when they come into view (js/reveal.js, css/motion.css); with reduce motion they are
 // simply there. A section's end: a hairline with a small saffron square at its start, at the
 // foot of the section. The page's end: a short line, a saffron square, a short line, centred.

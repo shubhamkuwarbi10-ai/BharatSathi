@@ -1,6 +1,5 @@
 /*
- * Home's two side panels (the user's sketch of 2027-01-01; website first, the phone layout is
- * discussed later). UI only for now: nothing here talks to the server yet.
+ * Home's two side panels. UI only for now: nothing here talks to the server yet.
  *   left   "सूचना पट": notices and new reports, each a listening block with its date and source.
  *   right  sign-in (ONE form for everyone: an admin signs in here like any user, and there is no
  *          admin sign-up on this page), a second सुनें key, and "बोलकर लिखें" (speech to text,

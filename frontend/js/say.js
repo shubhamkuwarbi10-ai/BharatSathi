@@ -34,7 +34,6 @@ export function cleanText(raw) {
     .join("\n");
 }
 
-// A text box speaks what is in it now, or says that it is empty.
 export function fieldText(value) {
   const text = cleanText(value);
   return text || EMPTY_BOX;

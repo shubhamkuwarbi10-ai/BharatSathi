@@ -2,9 +2,8 @@
  * Small line icons as inline SVG (24 x 24, drawn with the text colour). No emoji: old Android
  * phones draw emoji badly and TalkBack reads them out in English. Every icon is aria-hidden and
  * always sits next to words, so it is never the only signal.
- * Redrawn for the 2026-12-28 theme (square corners everywhere): square line ends and sharp joins,
- * and the round frames of info, clock, the "बाकी" mark and the sun are now square. A shape keeps a
- * curve only where the curve IS the picture (question mark, sound waves, heads, camera lens).
+ * Square line ends and sharp joins, to match the square-cornered theme. A shape keeps a curve only
+ * where the curve IS the picture (question mark, sound waves, heads, camera lens).
  */
 
 const PATHS = {

@@ -46,7 +46,7 @@ export async function render(ctx) {
     return;
   }
   if (!ctx.isCurrent()) return;
-  const replace = c.report !== null; // a pending case gets its first report; otherwise it is replaced
+  const replace = c.report !== null;
   // A pending case made by a failed new-case check: its report text is still under "new". Show it
   // here too, so resuming from Home's "रिपोर्ट जोड़ें" never means reading the photo again.
   const prev = getNewCase();

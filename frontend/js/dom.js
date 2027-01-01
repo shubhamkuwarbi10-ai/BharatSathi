@@ -32,7 +32,6 @@ export function msgBox() {
   return el("div", { class: "msg", role: "status", "aria-live": "polite" });
 }
 
-// The icon each message tone starts with (setMsg and notice).
 const TONE_ICON = { ok: "check", warn: "alert", error: "alert", info: "info" };
 
 // Only the tone class changes: a box that is a listening block (js/listen.js) keeps its classes,

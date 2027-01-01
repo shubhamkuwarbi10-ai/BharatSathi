@@ -275,7 +275,7 @@ def future_reading(demand: str, sentence: str) -> str:
             put_off = last_refusal is not None and _puts_off(piece, last_refusal)
             promise = max(promise, overlap(last_refusal) if put_off else overlap(f"{kept} {piece}"))
             kept = ""
-    if promise >= refusal:  # a tie keeps the promise, as before refusals were read
+    if promise >= refusal:  # a tie keeps the promise
         return "promise"
     # The refusal is about other work ("नाली साफ कराई जा चुकी है, नया पाइप नहीं डाला जाएगा"): a claim
     # naming more of the demand decides.

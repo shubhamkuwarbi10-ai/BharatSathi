@@ -1,7 +1,7 @@
 /*
- * Scroll-linked motion on Home (the user's request of 2026-12-29: "use its scroll animations", with
- * MetalForge's scroll-story website template "Orra" as the reference. Its mechanics were studied
- * in the browser; no code, image or text was taken). Four effects, each written for this app:
+ * Scroll-linked motion on Home (reference: MetalForge's scroll-story website template "Orra"; its
+ * mechanics were studied in the browser, no code, image or text was taken). Four effects, each
+ * written for this app:
  *   1. data-scrub="exit": as the hero leaves the screen its words drift up and the 3D sheet lags
  *      behind (CSS reads --exit, 0 to 1). The start button never fades.
  *   2. data-scrub="ink": a short statement inks in word by word as it scrolls up. It is fully
@@ -10,8 +10,7 @@
  *      steps' words, and swap (fade, slide, blur: css/motion.css) when the next step's words cross
  *      the middle of the screen. A rail of ticks shows which step is on.
  *   4. [data-tint]: one wash behind the page takes the pale tint of the section in the middle of
- *      the screen and cross-fades to the next (the user's request: "a different and a subtle
- *      approach" to the background); a faint glow in it drifts with the scroll.
+ *      the screen and cross-fades to the next; a faint glow in it drifts with the scroll.
  * reveal.js starts these only when motion is on (no reduce motion). Without them every section
  * keeps its own sample in the page flow, every word is fully inked, and each section lies still
  * on its own tint.

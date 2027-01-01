@@ -1,5 +1,5 @@
 /*
- * Tap-to-choose listening (the user's request of 2026-12-28): tap a block of the screen to choose
+ * Tap-to-choose listening: tap a block of the screen to choose
  * it, then press सुनें in the dock pinned at the top to hear only that block. With nothing chosen,
  * सुनें says how it works and names the blocks on the page (js/say.js holds the words).
  *

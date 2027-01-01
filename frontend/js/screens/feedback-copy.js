@@ -19,7 +19,7 @@ const PORTAL_STEPS = [
 const HELP = tr("मदद चाहिए? घर के किसी सदस्य या जन सेवा केंद्र (CSC) को यह स्क्रीन दिखाएं।", "Need help? Show this screen to someone at home or at a Common Service Centre (CSC).");
 const NOTHING_SENT = tr("भारतसाथी ने पोर्टल या विभाग को कुछ नहीं भेजा। भेजना आपके हाथ में है।", "BharatSathi has sent nothing to the portal or the department. Sending it is up to you.");
 
-// From v1: the clipboard API works only on https or localhost. A phone opening the laptop's
+// The clipboard API works only on https or localhost. A phone opening the laptop's
 // http://192.168.x.x address has none, so the text is selected and execCommand("copy") is tried.
 // Returns true (copied), false (not copied; the text is left selected) or null (the citizen left).
 export async function copyText(ctx, box) {

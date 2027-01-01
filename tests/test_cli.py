@@ -63,7 +63,7 @@ def test_cli_rejects_bad_arguments():
         cli.parse_args(["--case", "x.json", "--allow-test"])  # only goes with --gold-demands
 
 
-# ---------- NEW 2: each code rule is printed by what it did ----------
+# ---------- each code rule is printed by what it did ----------
 
 PROMISE = "गाँव में नई पाइपलाइन शीघ्र बिछाई जाएगी"
 RULE_REPORT = f"प्रकरण की जाँच की गई। {PROMISE}। अतः प्रकरण निस्तारित किया जाता है।"
@@ -114,7 +114,7 @@ def test_cli_prints_each_rule_by_its_result(tmp_path, monkeypatch, capsys):
     ]
 
 
-# ---------- NEW 3: a held-out test case ----------
+# ---------- a held-out test case ----------
 
 def test_is_held_out():
     root = TESTS.parent

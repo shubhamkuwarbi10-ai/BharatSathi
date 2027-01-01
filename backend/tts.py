@@ -46,7 +46,7 @@ from . import config  # loads .env, so PIPER_VOICE can be set there
 log = logging.getLogger(__name__)
 router = APIRouter()
 
-# priyamvada: the official Hindi voice the user chose by ear on 2026-12-29 ("use priyamvada voice").
+# priyamvada: the official Hindi voice.
 # Licence CC BY-NC-SA 4.0 (non-commercial, credit, share-alike): credited in the README and in the
 # app's "ऐप के बारे में" fold. Another voice: set PIPER_VOICE in .env.
 DEFAULT_VOICE = config.ROOT / "models" / "piper" / "hi_IN-priyamvada-medium.onnx"
@@ -131,7 +131,7 @@ def load_lean(voice_cls, path: Path):
     options.enable_cpu_mem_arena = False
     options.enable_mem_pattern = False
     # Render's free plan: 0.1 CPU on a many-core host. By default ONNX Runtime starts one thread per
-    # host core, and each thread's buffers took the server past 512 MB there (2026-12-30). render.yaml
+    # host core, and each thread's buffers took the server past 512 MB there. render.yaml
     # sets PIPER_THREADS=1; empty or 0 = ONNX Runtime's own choice (fastest on a laptop).
     threads = os.getenv("PIPER_THREADS", "").strip()
     if threads.isdigit() and int(threads) > 0:

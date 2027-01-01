@@ -43,7 +43,6 @@ export function demandBlocks(d, n, total, unclear, picked) {
   };
 }
 
-// The report's own words, always introduced as such.
 export function quoteSpeech(quote) {
   return tr(`रिपोर्ट में लिखा है: ${quote}`, `The report says: ${quote}`);
 }

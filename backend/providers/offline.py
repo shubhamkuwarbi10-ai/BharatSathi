@@ -364,7 +364,7 @@ def _is_open(item: FeedbackItem) -> bool:
 def _feedback_line(item: FeedbackItem) -> str:
     quote = _quote(item)
     said = f"रिपोर्ट में लिखा है कि '{quote}'"
-    info = item.demand_type == "information"  # a question, not a work request
+    info = item.demand_type == "information"
     label = _line_label(item)
     if label == "Addressed" and item.answer != "yes":
         line = f"{said}। {UNCONFIRMED}"

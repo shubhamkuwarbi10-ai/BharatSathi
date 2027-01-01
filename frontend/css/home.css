@@ -1,5 +1,5 @@
 /* Home (#/: js/screens/home.js, js/screens/home-tour.js). Its motion is in css/motion.css.
-   Home is a page of full sections, one idea each (the user's request of 2026-12-29): the hero,
+   Home is a page of full sections, one idea each: the hero,
    the citizen's own cases, one section per feature, the examples. Big headings, lots of air, and
    on a desktop text and picture side by side. Loaded after scene.css, so it wins over it. */
 
@@ -66,9 +66,7 @@
 .tour { display: grid; row-gap: 36px; align-content: center; min-height: min(100svh, 880px); padding: 72px 0; }
 
 /* ---------- every section its own pale ground (data-tint, js/screens/home.js and home-tour.js) ---------- */
-/* The user found one ground everywhere too static (2026-12-29: "a different and a subtle
-   approach"). Here each tinted section lies on its own band, edge to edge (a shadow and a clip, so
-   no side scroll), and the colour changes at the section's end rule. With motion on, the bands
+/* Each tinted section lies on its own band, edge to edge (a shadow and a clip, so no side scroll), and the colour changes at the section's end rule. With motion on, the bands
    are dropped and one fixed wash behind the page cross-fades to the tint of the section in the
    middle of the screen instead (css/motion.css, js/scroll-story.js). The hero and the examples
    keep the plain ground, so the page starts and ends where every other screen is. */
