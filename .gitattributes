@@ -6,3 +6,4 @@
 *.webp binary
 *.wav binary
 *.onnx binary
+*.mp4 binary

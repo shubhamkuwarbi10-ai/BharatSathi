@@ -38,3 +38,6 @@ desktop.ini
 *.bak
 *.orig
 *~
+
+# The 2-minute video (brag-output/): only the finished files are kept; frames, screenshots and audio work stay local.
+brag-output/work/
