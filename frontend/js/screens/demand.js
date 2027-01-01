@@ -22,9 +22,10 @@ import {
 import {
   clearAnswer, clearAnswers, clearFeedbackEdit, getAnswers, markDraftStale, setAnswer, takeEditReturn,
 } from "../store.js";
+import { tr } from "../lang.js";
 
-const CHECK_LABEL = "रिपोर्ट से ऐप की जाँच (आपकी बात से पहले)";
-const PICK_ONE = "ऊपर एक बटन चुनें: हाँ, नहीं या पता नहीं।";
+const CHECK_LABEL = tr("रिपोर्ट से ऐप की जाँच (आपकी बात से पहले)", "The app's check of the report (before your answer)");
+const PICK_ONE = tr("ऊपर एक बटन चुनें: हाँ, नहीं या पता नहीं।", "Choose one button above: Yes, No or Don't know.");
 // The server refuses a longer note (HTTP 413): MAX_NOTE_CHARS in backend/main.py, the same number
 // (tests/test_api_hardening.py checks). The box stops typing there instead.
 const MAX_NOTE_CHARS = 2000;
@@ -71,17 +72,17 @@ function draw(ctx, c, total) {
   // "आपका जवाब" (after a small CSS square) is for the eye only: aria-pressed says "chosen" to a
   // screen reader, and the button's name must not change with its state. Not "चुना": that word
   // belongs to the listening block the citizen picked to hear.
-  el("span", { class: "demand-chosen", "aria-hidden": "true" }, "आपका जवाब")));
+  el("span", { class: "demand-chosen", "aria-hidden": "true" }, tr("आपका जवाब", "Your answer"))));
   // The listening blocks' words (spoken.js), read at press time: the question block says the pick NOW.
   const blocks = () => demandBlocks(d, n, total, c.report_unclear, picked);
   // The question is a block of its own (the legend); the three buttons are not part of it.
   const question = el("fieldset", { class: "demand-question" },
-    sayable(el("legend", {}, QUESTIONS[type]), "सवाल", () => blocks().question),
+    sayable(el("legend", {}, QUESTIONS[type]), tr("सवाल", "Question"), () => blocks().question),
     el("div", { class: "demand-answers" }, buttons));
-  const pickMsg = sayable(msgBox(), "संदेश"); // "choose one" right under the buttons it is about
+  const pickMsg = sayable(msgBox(), tr("संदेश", "Message")); // "choose one" right under the buttons it is about
   pickMsg.id = "pick-msg";
   buttons[0].setAttribute("aria-describedby", "pick-msg"); // focus goes there with that message
-  const saveMsg = sayable(msgBox(), "संदेश"); // a failed save right above the button that failed
+  const saveMsg = sayable(msgBox(), tr("संदेश", "Message")); // a failed save right above the button that failed
 
   function choose(value) {
     if (value === picked) return; // pressing the chosen one again changes nothing
@@ -100,10 +101,10 @@ function draw(ctx, c, total) {
 
   const last = n === total;
   const main = mainButton(edit
-    ? { label: "बदलाव सहेजें", icon: "check", onClick: next }
+    ? { label: tr("बदलाव सहेजें", "Save changes"), icon: "check", onClick: next }
     : last
-      ? { label: "नतीजा देखें", icon: "check", onClick: next }
-      : { label: "आगे", iconEnd: "next", onClick: next });
+      ? { label: tr("नतीजा देखें", "See result"), icon: "check", onClick: next }
+      : { label: tr("आगे", "Next"), iconEnd: "next", onClick: next });
 
   function next() {
     if (!picked) {
@@ -157,7 +158,7 @@ function draw(ctx, c, total) {
       return;
     }
     setMsg(saveMsg, "");
-    setBusy(main, "सहेजा जा रहा है…");
+    setBusy(main, tr("सहेजा जा रहा है…", "Saving…"));
     lock(true);
     try {
       // The server takes yes / no / unknown only; a demand with no answer at all (possible in edit
@@ -178,32 +179,32 @@ function draw(ctx, c, total) {
     if (ctx.isCurrent()) go();
   }
 
-  const noteFold = fold("कुछ और लिखना है? (चाहें तो)",
-    sayField(el("div", {}, el("label", { for: "demand-note" }, "असल में क्या हुआ?"), note), "आपकी बात"));
+  const noteFold = fold(tr("कुछ और लिखना है? (चाहें तो)", "Want to add something? (optional)"),
+    sayField(el("div", {}, el("label", { for: "demand-note" }, tr("असल में क्या हुआ?", "What really happened?")), note), tr("आपकी बात", "Your note")));
   noteFold.open = Boolean(note.value); // a note already written stays in sight
 
   const ev = evidenceFor(d, c.report_unclear);
   showScreen(
     demandStepBar(n, total, c.demands.map((x) => Boolean(answerNow(x, local)))),
-    sayable(screenHead(`माँग ${n}: ${d.demand_hi}`, { demo: c.synthetic }), "माँग", () => blocks().head),
+    sayable(screenHead(tr(`माँग ${n}: ${d.demand_hi}`, `Demand ${n}: ${d.demand_hi}`), { demo: c.synthetic }), tr("माँग", "Demand"), () => blocks().head),
     el("section", { class: "demand-report" },
       sayable(el("div", { class: "demand-check" },
         el("h3", { class: "demand-label" }, CHECK_LABEL),
         // Always the check chip, never the final label: before हाँ an Addressed demand is neutral.
         el("p", {}, chip(checkChip(d))),
         // The plain-Hindi meaning sits with the check it explains. Never for an unchecked quote.
-        ev.kind !== "missing" && ev.meaning ? el("p", {}, `आसान भाषा में: ${ev.meaning}`) : null),
-      "ऐप की जाँच", () => blocks().check),
-      sayable(evidenceBlock(ev), "रिपोर्ट की बात", () => blocks().evidence)),
-    el("h3", { class: "demand-divider" }, "अब आप बताइए"),
+        ev.kind !== "missing" && ev.meaning ? el("p", {}, tr(`आसान भाषा में: ${ev.meaning}`, `In simple words: ${ev.meaning}`)) : null),
+      tr("ऐप की जाँच", "App's check"), () => blocks().check),
+      sayable(evidenceBlock(ev), tr("रिपोर्ट की बात", "What the report says"), () => blocks().evidence)),
+    el("h3", { class: "demand-divider" }, tr("अब आप बताइए", "Now you tell us")),
     question,
     pickMsg,
     noteFold,
     saveMsg,
     // In the flow, not pinned: a pinned bar could cover "पता नहीं" on a small phone.
     main,
-    sayable(el("p", { class: "small demand-stays" }, STAYS_HERE_TEXT), "ज़रूरी बात"),
-    d.rule_note ? sayFold("ऐप का नियम", "ऐप ने ऐसा क्यों कहा?", el("p", {}, `ऐप का नियम: ${d.rule_note}`)) : null,
+    sayable(el("p", { class: "small demand-stays" }, STAYS_HERE_TEXT), tr("ज़रूरी बात", "Important")),
+    d.rule_note ? sayFold(tr("ऐप का नियम", "App's rule"), tr("ऐप ने ऐसा क्यों कहा?", "Why did the app say this?"), el("p", {}, tr(`ऐप का नियम: ${d.rule_note}`, `App's rule: ${d.rule_note}`))) : null,
   );
 }
 
@@ -216,7 +217,7 @@ function evidenceBlock(ev) {
   }
   if (ev.kind === "quote") {
     return el("blockquote", { class: "quote demand-quote" },
-      el("p", { class: "quote-label" }, icon("page"), el("span", {}, "रिपोर्ट में लिखा है:")),
+      el("p", { class: "quote-label" }, icon("page"), el("span", {}, tr("रिपोर्ट में लिखा है:", "The report says:"))),
       el("p", { class: "quote-text" }, `“${ev.quote}”`));
   }
   // "none": a demand the report never mentions.

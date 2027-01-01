@@ -9,16 +9,17 @@ import { icon } from "../icons.js";
 import { api, TIMEOUT } from "../api.js";
 import { sayable, shownText } from "../listen.js";
 import { waitPanel } from "../frame.js";
+import { tr } from "../lang.js";
 
-const OFF = "फोटो से पढ़ना अभी बंद है। रिपोर्ट नीचे लिखें या चिपकाएं।";
-const PICK = "रिपोर्ट की फोटो से भरें";
-const WAYS = "फोटो से भरने के लिए 'रिपोर्ट की फोटो से भरें' दबाएं, या रिपोर्ट का पाठ नीचे बॉक्स में लिखें या चिपकाएं।";
-const TO_AI = "फोटो पढ़ने के लिए AI सेवा को भेजी जाएगी।";
-const CHECK = "मशीन ने पढ़ा है, गलती हो सकती है। कागज़ से मिलाकर ठीक करें।";
-const AGAIN = "दूसरी फोटो चुनें";
-const FAILED = "यह फोटो नहीं पढ़ी जा सकी। नीचे बॉक्स में रिपोर्ट लिखें या दूसरी फोटो चुनें।";
-const TOO_BIG = "यह फोटो बहुत बड़ी है। कोई दूसरी फोटो चुनें।";
-const NOT_PHOTO = "यह फोटो नहीं खुली। गैलरी से कागज़ की फोटो चुनें।";
+const OFF = tr("फोटो से पढ़ना अभी बंद है। रिपोर्ट नीचे लिखें या चिपकाएं।", "Reading from a photo is off right now. Type or paste the report below.");
+const PICK = tr("रिपोर्ट की फोटो से भरें", "Fill from a photo of the report");
+const WAYS = tr("फोटो से भरने के लिए 'रिपोर्ट की फोटो से भरें' दबाएं, या रिपोर्ट का पाठ नीचे बॉक्स में लिखें या चिपकाएं।", "To fill from a photo, press 'Fill from a photo of the report', or type or paste the report text in the box below.");
+const TO_AI = tr("फोटो पढ़ने के लिए AI सेवा को भेजी जाएगी।", "The photo will be sent to an AI service to be read.");
+const CHECK = tr("मशीन ने पढ़ा है, गलती हो सकती है। कागज़ से मिलाकर ठीक करें।", "A machine read this, so it may have mistakes. Compare it with the paper and correct it.");
+const AGAIN = tr("दूसरी फोटो चुनें", "Choose another photo");
+const FAILED = tr("यह फोटो नहीं पढ़ी जा सकी। नीचे बॉक्स में रिपोर्ट लिखें या दूसरी फोटो चुनें।", "This photo could not be read. Type the report in the box below or choose another photo.");
+const TOO_BIG = tr("यह फोटो बहुत बड़ी है। कोई दूसरी फोटो चुनें।", "This photo is too big. Choose another photo.");
+const NOT_PHOTO = tr("यह फोटो नहीं खुली। गैलरी से कागज़ की फोटो चुनें।", "This photo did not open. Choose a photo of the paper from the gallery.");
 const UNREADABLE = "[अपठनीय]"; // the photo prompt writes this for every word it could not read
 
 // The server's limits (config.MAX_PHOTO_BYTES, main.py PHOTO_TYPES), checked here first, so a photo
@@ -34,7 +35,7 @@ const SERVER_SAYS = [400, 411, 413];
 // the check panel after a photo, and messages; the box itself is a block in report.js.
 export function photoArea({ box, health, ctx, onFilled, onBusy }) {
   // Photo reading off (or the server did not say): one plain notice, no dead grey button.
-  if (!(health && health.ocr)) return { node: sayable(notice(OFF, "info"), "फोटो") };
+  if (!(health && health.ocr)) return { node: sayable(notice(OFF, "info"), tr("फोटो", "Photo")) };
 
   // A <label> styled as a button over a visually hidden input (not display:none), so TalkBack and the
   // keyboard reach it and the English "Choose File" never shows. No capture attribute: the phone then
@@ -44,16 +45,16 @@ export function photoArea({ box, health, ctx, onFilled, onBusy }) {
   // The words under the photo button are one block; it first says what the button does.
   const tips = el("div", { class: "report-pick-info" },
     el("p", { class: "privacy" }, icon("info"), el("span", {}, TO_AI)), // said BEFORE any upload
-    el("ul", { class: "report-tips" }, tip("frame", "पूरा पन्ना दिखे"), tip("paper", "सीधी फोटो"), tip("sun", "अच्छी रोशनी")));
+    el("ul", { class: "report-tips" }, tip("frame", tr("पूरा पन्ना दिखे", "Whole page in view")), tip("paper", tr("सीधी फोटो", "Straight photo")), tip("sun", tr("अच्छी रोशनी", "Good light"))));
   const pick = el("div", { class: "report-pick-box" },
     el("label", { for: "report-photo", class: "btn-outline report-pick" }, icon("camera"),
-      el("span", { class: "report-pick-text" }, el("span", {}, PICK), el("span", { class: "report-pick-sub" }, "कागज़ या व्हाट्सऐप की फोटो"))),
+      el("span", { class: "report-pick-text" }, el("span", {}, PICK), el("span", { class: "report-pick-sub" }, tr("कागज़ या व्हाट्सऐप की फोटो", "Photo of the paper or from WhatsApp")))),
     input,
-    sayable(tips, "फोटो की बातें", (node) => [WAYS, shownText(node)]));
+    sayable(tips, tr("फोटो की बातें", "Photo tips"), (node) => [WAYS, shownText(node)]));
   const panel = el("div", { class: "report-check", hidden: true });
   const waiting = el("div");
-  const msg = sayable(msgBox(), "संदेश");
-  const divider = el("p", { class: "report-or" }, "या लिखकर / चिपकाकर");
+  const msg = sayable(msgBox(), tr("संदेश", "Message"));
+  const divider = el("p", { class: "report-or" }, tr("या लिखकर / चिपकाकर", "or type / paste"));
   const area = el("div", { class: "report-photo" }, pick, panel, waiting, msg, divider);
   const described = box.getAttribute("aria-describedby") || ""; // report.js's own help and message
   let photoUrl = null;
@@ -75,7 +76,7 @@ export function photoArea({ box, health, ctx, onFilled, onBusy }) {
     const body = new FormData();
     body.append("photo", file);
     // No 3D sheet here (scene: false): three.js stays on Home and the checking screen only.
-    const wait = waitPanel("फोटो पढ़ी जा रही है…", "कुछ सेकंड लगेंगे।", { scene: false });
+    const wait = waitPanel(tr("फोटो पढ़ी जा रही है…", "Reading the photo…"), tr("कुछ सेकंड लगेंगे।", "This will take a few seconds."), { scene: false });
     wait.node.classList.add("report-reading");
     waiting.replaceChildren(wait.node);
     setBusy(true);
@@ -123,7 +124,7 @@ export function photoArea({ box, health, ctx, onFilled, onBusy }) {
     const missing = text.split(UNREADABLE).length - 1;
     const extra = [
       result.unclear && result.note_hi ? result.note_hi : null,
-      missing ? `${missing} शब्द पढ़े नहीं गए (${UNREADABLE}) — कागज़ से भरें।` : null,
+      missing ? tr(`${missing} शब्द पढ़े नहीं गए (${UNREADABLE}) — कागज़ से भरें।`, `${missing} word(s) could not be read (${UNREADABLE}) — fill them in from the paper.`) : null,
     ].filter(Boolean);
     const extraIds = extra.map((_, i) => `report-check-${i + 1}`);
     const again = el("label", { for: "report-photo", class: "text-link report-again" }, icon("camera"), el("span", {}, AGAIN));
@@ -134,7 +135,7 @@ export function photoArea({ box, health, ctx, onFilled, onBusy }) {
         thumb(photoUrl),
         sayable(el("div", { class: "report-check-side" },
           el("p", { class: "report-check-title", id: "report-check-title" }, icon("alert"), el("span", {}, CHECK)),
-          extra.map((line, i) => el("p", { id: extraIds[i] }, line))), "फोटो का पाठ जाँचें")),
+          extra.map((line, i) => el("p", { id: extraIds[i] }, line))), tr("फोटो का पाठ जाँचें", "Check the photo text"))),
       again,
       el("p", { class: "small" }, TO_AI));
     again.after(input); // the input moves next to the label that is visible now
@@ -158,8 +159,8 @@ function tip(name, text) {
 // The thumbnail is a toggle: one tap shows the photo full width to compare with the text.
 function thumb(url) {
   const button = el("button", { type: "button", class: "report-thumb", "aria-pressed": "false" },
-    el("img", { src: url, alt: "रिपोर्ट की फोटो" }),
-    el("span", { class: "visually-hidden" }, "बड़ी करके देखें"));
+    el("img", { src: url, alt: tr("रिपोर्ट की फोटो", "Photo of the report") }),
+    el("span", { class: "visually-hidden" }, tr("बड़ी करके देखें", "View larger")));
   button.addEventListener("click", () => {
     button.setAttribute("aria-pressed", button.getAttribute("aria-pressed") === "true" ? "false" : "true");
   });

@@ -16,6 +16,7 @@
  * The text helpers at the top are pure (tests/frontend/ checks them with Node).
  */
 import { toast } from "./dom.js";
+import { isEn, tr } from "./lang.js";
 import { canPlayAudio, piperMaybe, piperReady, playParts, preparePiper, stopPiper, unlock } from "./piper.js";
 
 // ------------------------------------------------------------ text -> short utterances (pure)
@@ -27,9 +28,11 @@ function wordCount(text) {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-// Split on the danda (।), "!", "?" and line breaks, not on "." (dates like 12.03.2026 have dots).
+// Split on the danda (।), "!", "?" and line breaks, not on "." (dates like 12.03.2026 have dots),
+// except a full stop before a space and a capital Latin letter (English text).
 export function sentences(text) {
-  return (String(text).match(/[^।!?\n]+[।!?]*/g) || []).map((s) => s.trim()).filter(Boolean);
+  return String(text).split(/(?<=\.)\s+(?=[A-Z])/)
+    .flatMap((t) => t.match(/[^।!?\n]+[।!?]*/g) || []).map((s) => s.trim()).filter(Boolean);
 }
 
 // A "/" between two Hindi letters is read as "या" (some voices say "slash" in "महोदय/महोदया").
@@ -68,38 +71,83 @@ function cutWords(piece) {
   return out;
 }
 
-// Text (a string or a list of strings) -> the list of short utterances that speak() queues.
+// Piper's own pauses are the wrong way round (measured 2027-01-01): "।" leaves 0.14 s of silence,
+// "-", "—" and "(" 0.19-0.31 s. So a "|" (danda typed as a pipe, also in PDF text) and "॥" become
+// "।", and the other marks become a comma (Piper's shortest pause). A colon or dash between two
+// digits (10:30, 2026-27) and a hyphen inside a word (जल-विभाग) stay.
+export function readMarks(text) {
+  return String(text)
+    .replace(/[|॥]/g, "।")
+    .replace(/[;•·()[\]{}—]|(?<!\d):|:(?!\d)|(?:^|\s)[-–]+(?=\s|$)/gm, ", ")
+    .replace(/[^\S\n]*,[\s,]*(?=[।!?]|$)/gm, "") // no comma just before a stop or at a line end
+    .replace(/^[^\S\n]*,[^\S\n,]*/gm, "") // nor at a line start
+    .replace(/[^\S\n]*,[^\S\n,]*(?:,[^\S\n,]*)*/g, ", "); // one comma, one space after it
+}
+
+// Silence after a part, in ms, added by the Piper player (its own is too short, see above).
+export const PAUSE_MS = { sentence: 400, line: 600, paragraph: 900 };
+
+// Text (a string or a list) -> [{ text, pause }]: the utterances speak() plays and the silence after
+// each. A cut inside a long sentence gets none; each string, and each block after an empty line, is a paragraph.
+export function speechPlan(texts) {
+  const plan = [];
+  const mark = (ms) => { if (plan.length) plan[plan.length - 1].pause = Math.max(plan[plan.length - 1].pause, ms); };
+  for (const text of [].concat(texts).filter(Boolean)) {
+    for (const paragraph of readMarks(readSlashes(text)).split(/\n[^\S\n]*\n/)) {
+      for (const line of paragraph.split("\n")) {
+        for (const sentence of sentences(line)) {
+          splitLong(sentence).forEach((piece) => plan.push({ text: piece, pause: 0 }));
+          mark(PAUSE_MS.sentence);
+        }
+        mark(PAUSE_MS.line);
+      }
+      mark(PAUSE_MS.paragraph);
+    }
+  }
+  return plan;
+}
+
+// The utterances alone (what the server makes ahead, and what the browser's voice reads).
 export function speechParts(texts) {
-  return [].concat(texts).filter(Boolean).map(readSlashes).flatMap(sentences).flatMap(splitLong);
+  return speechPlan(texts).map((part) => part.text);
 }
 
 // ------------------------------------------------------------ the browser's voice
 
 // false: never use an online voice (see the top of this file). A team decision, not a bug fix.
 export const ALLOW_NETWORK_VOICE = false;
-const NO_VOICE = "इस फोन या कंप्यूटर में हिंदी आवाज़ नहीं मिली। स्क्रीन पर पढ़ें या किसी से पढ़वाएं।";
+const NO_VOICE = tr("इस फोन या कंप्यूटर में हिंदी आवाज़ नहीं मिली। स्क्रीन पर पढ़ें या किसी से पढ़वाएं।", "No voice for this language was found on this phone or computer. Read the screen, or ask someone to read it.");
 
-// The Hindi voice to use from a voice list, or null (pure). Voice names differ between browsers;
-// the language code ("hi-IN" or "hi_IN") is what matters. A voice on the device always wins.
-export function chooseHindiVoice(voices, allowNetwork = ALLOW_NETWORK_VOICE) {
-  const hindi = voices.filter((v) => /^hi(-|$)/.test((v.lang || "").toLowerCase().replace("_", "-")));
-  return hindi.find((v) => v.localService === true) || (allowNetwork ? hindi[0] : null) || null;
+// The voice for a language code ("hi", "en") from a voice list, or null (pure). Voice names differ
+// between browsers; the language code ("hi-IN" or "hi_IN") is what matters. A device voice wins.
+export function chooseVoice(voices, code, allowNetwork = ALLOW_NETWORK_VOICE) {
+  const own = voices.filter((v) => new RegExp(`^${code}(-|$)`).test((v.lang || "").toLowerCase().replace("_", "-")));
+  const indian = own.filter((v) => /-in$/i.test((v.lang || "").replace("_", "-")));
+  const pick = (list) => list.find((v) => v.localService === true) || (allowNetwork ? list[0] : null) || null;
+  return pick(indian) || pick(own);
 }
+export const chooseHindiVoice = (voices, allowNetwork) => chooseVoice(voices, "hi", allowNetwork);
+
+// English mode: English parts in an English voice, the case's Hindi words in the Hindi one.
+// ponytail: browser voices only there (Piper's is Hindi); a Piper English voice costs ~60 MB more.
+const HINDI_SCRIPT = /[\u0900-\u097F]/;
 
 // The browser's own speech (Web Speech API). The page can speak when it has that OR can play the
 // Piper voice's clips in an <audio> element (every current browser can).
 const hasSynth = typeof window !== "undefined"
   && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 export const canSpeak = hasSynth || canPlayAudio;
-let hindiVoice = null;
+let hindiVoice = null, englishVoice = null; // the device voices for Hindi and English
 let run = 0; // goes up on every start and stop: an "end" event from an older run is ignored
 let ending = null; // what to call when the speech now playing is over
 
 function pickHindiVoice() {
   try {
-    hindiVoice = chooseHindiVoice(window.speechSynthesis.getVoices());
+    const voices = window.speechSynthesis.getVoices();
+    hindiVoice = chooseHindiVoice(voices);
+    englishVoice = chooseVoice(voices, "en");
   } catch (err) {
-    hindiVoice = null;
+    hindiVoice = englishVoice = null;
   }
 }
 
@@ -132,14 +180,15 @@ export function speak(texts, onEnd) {
   if (!canSpeak) return false;
   stop(); // never two voices at once
   const myRun = run;
-  const parts = speechParts(texts);
+  const plan = speechPlan(texts);
+  const parts = plan.map((part) => part.text);
   if (!parts.length) {
     // Nothing to say: finish on the next tick, after the caller has marked its button as speaking.
     ending = onEnd || null;
     setTimeout(() => finish(myRun), 0);
     return true;
   }
-  if (!(canPlayAudio && piperMaybe())) {
+  if (isEn || !(canPlayAudio && piperMaybe())) {
     if (!speakWithBrowser(parts, myRun)) return false;
     ending = onEnd || null;
     return true;
@@ -148,7 +197,7 @@ export function speak(texts, onEnd) {
   unlock(); // still inside the tap: lets an iPhone play the clips that come later (piper.js)
   piperReady().then((ok) => {
     if (myRun !== run) return; // stopped or replaced while the server was asked
-    if (ok) playParts(parts, () => finish(myRun), (i) => fallBack(parts.slice(i), myRun));
+    if (ok) playParts(parts, () => finish(myRun), (i) => fallBack(parts.slice(i), myRun), plan.map((part) => part.pause));
     else fallBack(parts, myRun);
   });
   return true;
@@ -157,7 +206,7 @@ export function speak(texts, onEnd) {
 // Let the server make these texts' Piper audio before they are asked for (js/listen.js sends the
 // screen's blocks when it opens). Only the Piper voice needs this: the browser's voice is instant.
 export function prepare(texts) {
-  if (canPlayAudio && piperMaybe()) preparePiper(speechParts(texts));
+  if (!isEn && canPlayAudio && piperMaybe()) preparePiper(speechParts(texts));
 }
 
 // The rest of a speech in the browser's voice (Piper is missing, or part i failed). Without a
@@ -175,18 +224,20 @@ function speakWithBrowser(parts, myRun) {
     return false;
   }
   const synth = window.speechSynthesis;
-  if (!hindiVoice) pickHindiVoice();
+  if (!hindiVoice || !englishVoice) pickHindiVoice();
   // A loaded voice list without a usable Hindi voice: say so on EVERY press and do not read Hindi
   // with an English voice. An empty list means the voices are not known (some Android builds never
   // list them): then the phone's own speech engine is asked for Hindi by language code.
-  if (!hindiVoice && synth.getVoices().length) {
+  if (!(isEn ? englishVoice : hindiVoice) && synth.getVoices().length) {
     toast(NO_VOICE);
     return false;
   }
   parts.forEach((part, i) => {
     const utterance = new SpeechSynthesisUtterance(part);
-    utterance.lang = "hi-IN";
-    if (hindiVoice) utterance.voice = hindiVoice;
+    const hindi = !isEn || HINDI_SCRIPT.test(part);
+    utterance.lang = hindi ? "hi-IN" : "en-IN";
+    const voice = hindi ? hindiVoice : englishVoice;
+    if (voice) utterance.voice = voice;
     utterance.rate = 0.9; // a little slower than normal, easier to follow
     if (i === parts.length - 1) {
       utterance.addEventListener("end", () => finish(myRun));

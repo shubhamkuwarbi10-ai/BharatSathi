@@ -17,8 +17,9 @@ import { ANSWER_NEEDED_TEXT, CHECKED_BY, RETRIED_TEXT, UNCLEAR_WARNING, unsavedC
 import {
   errorScreen, loadingScreen, mainButton, pinned, retryUnless404, screenHead, setFrame, showScreen, stepBar, textLink,
 } from "../frame.js";
+import { tr } from "../lang.js";
 
-const NO_DEMANDS = "इस शिकायत में कोई माँग नहीं मिली।";
+const NO_DEMANDS = tr("इस शिकायत में कोई माँग नहीं मिली।", "No demand was found in this complaint.");
 
 export async function render(ctx) {
   setFrame({ back: "#/" });
@@ -53,19 +54,19 @@ function showList(c) {
   // its demand and whether it is answered (spoken.js); notices and folds say what they show.
   showScreen(
     stepBar(3),
-    sayable(screenHead(`आपकी शिकायत में ${countDemands(demands.length)}`, { demo: c.synthetic }), "परिचय",
+    sayable(screenHead(tr(`आपकी शिकायत में ${countDemands(demands.length)}`, `${countDemands(demands.length)} in your complaint`), { demo: c.synthetic }), tr("परिचय", "Intro"),
       (node) => [shownText(node), pressLine(main.label)]),
-    c.report_unclear ? sayable(notice(UNCLEAR_WARNING, "warn"), "चेतावनी") : null,
-    demands.length ? demandList(demands, answered) : sayable(notice(NO_DEMANDS, "info"), "संदेश"),
+    c.report_unclear ? sayable(notice(UNCLEAR_WARNING, "warn"), tr("चेतावनी", "Warning")) : null,
+    demands.length ? demandList(demands, answered) : sayable(notice(NO_DEMANDS, "info"), tr("संदेश", "Message")),
     // The हाँ-gate sentence, word for word, while any demand has no SAVED answer: an answer that is
     // only in this tab does not count yet, the server has not seen it.
-    someUnanswered(demands) ? sayable(notice(ANSWER_NEEDED_TEXT, "info"), "ज़रूरी बात") : null,
+    someUnanswered(demands) ? sayable(notice(ANSWER_NEEDED_TEXT, "info"), tr("ज़रूरी बात", "Important")) : null,
     // Every row can say "बताया" while the server has not seen some answers: say how to save them.
-    main.info ? sayable(notice(main.info, "info"), "सहेजना बाकी") : null,
-    sayFold("आपकी शिकायत", "आपकी शिकायत", fullText(c.complaint)),
-    sayFold("पूरी रिपोर्ट", "विभाग की पूरी रिपोर्ट", fullText(c.report)),
-    sayFold("जाँच कैसे हुई", "जाँच कैसे हुई?",
-      el("p", {}, `जाँच: ${CHECKED_BY[c.provider] || "पता नहीं"}।`),
+    main.info ? sayable(notice(main.info, "info"), tr("सहेजना बाकी", "Not saved yet")) : null,
+    sayFold(tr("आपकी शिकायत", "Your complaint"), tr("आपकी शिकायत", "Your complaint"), fullText(c.complaint)),
+    sayFold(tr("पूरी रिपोर्ट", "Full report"), tr("विभाग की पूरी रिपोर्ट", "The department's full report"), fullText(c.report)),
+    sayFold(tr("जाँच कैसे हुई", "How the check was done"), tr("जाँच कैसे हुई?", "How was the check done?"),
+      el("p", {}, tr(`जाँच: ${CHECKED_BY[c.provider] || "पता नहीं"}।`, `Checked: ${CHECKED_BY[c.provider] || "not known"}.`)),
       c.retried ? el("p", {}, RETRIED_TEXT) : null),
     pinned(
       mainButton({ label: main.label, icon: main.icon, iconEnd: main.iconEnd, href: main.href }),
@@ -85,8 +86,8 @@ function demandList(demands, answered) {
       el("span", { class: "list-text" }, d.demand_hi),
       el("span", { class: `list-mark list-mark--${done ? "done" : "todo"}` },
         icon(done ? "check" : "circle"),
-        el("span", {}, done ? "बताया" : "बाकी")));
-    return sayable(row, `माँग ${i + 1}`, () => listRowSpeech(d, i + 1, done), { group: "हर माँग" });
+        el("span", {}, done ? tr("बताया", "Answered") : tr("बाकी", "Pending"))));
+    return sayable(row, tr(`माँग ${i + 1}`, `Demand ${i + 1}`), () => listRowSpeech(d, i + 1, done), { group: tr("हर माँग", "Each demand") });
   }));
 }
 
@@ -96,12 +97,12 @@ function nextStep(c, demands, local, answered) {
   const base = `#/case/${c.id}`;
   // "page" = the report (as in the "रिपोर्ट के अनुसार" chip). Not the canvas's camera: Step 2 may
   // have no photo button (photo reading off), and typing or pasting works too.
-  const again = { label: "रिपोर्ट दोबारा डालें", icon: "page", href: `${base}/report` };
+  const again = { label: tr("रिपोर्ट दोबारा डालें", "Put in the report again"), icon: "page", href: `${base}/report` };
 
   if (c.report_unclear) {
     // The link keeps every demand: each one then says "ऐप पक्का नहीं कर पाया" and asks the
     // citizen. With no demand at all there is nothing to open, so the link is left out.
-    const link = demands.length ? { label: "फिर भी माँगें देखें", href: `${base}/demand/1` } : null;
+    const link = demands.length ? { label: tr("फिर भी माँगें देखें", "See the demands anyway"), href: `${base}/demand/1` } : null;
     return { ...again, link };
   }
   if (!demands.length) return again;
@@ -111,26 +112,26 @@ function nextStep(c, demands, local, answered) {
   const allSaved = demands.every((d) => d.answer);
   const u = firstUnsaved(demands, local);
   if (allSaved && u < 0) {
-    return { label: "नतीजा देखें", iconEnd: "next", href: `${base}/result` };
+    return { label: tr("नतीजा देखें", "See result"), iconEnd: "next", href: `${base}/result` };
   }
 
   const k = demands.findIndex((d) => !answered(d)) + 1;
   if (k > 0) {
-    return { label: k === 1 ? "पहली माँग देखें" : `माँग ${k} देखें`, iconEnd: "next", href: `${base}/demand/${k}` };
+    return { label: k === 1 ? tr("पहली माँग देखें", "See the first demand") : tr(`माँग ${k} देखें`, `See demand ${k}`), iconEnd: "next", href: `${base}/demand/${k}` };
   }
   if (allSaved) {
     // A saved answer was changed here: that demand's edit screen ("बदलाव सहेजें") saves it. The
     // same button words as Steps 4 and 5 for the same action.
     const m = u + 1;
     return {
-      label: `माँग ${m} खोलें`, iconEnd: "next", href: `${base}/demand/${m}/edit`,
+      label: tr(`माँग ${m} खोलें`, `Open demand ${m}`), iconEnd: "next", href: `${base}/demand/${m}/edit`,
       info: unsavedChangeText(m),
     };
   }
   // Every demand is answered, some only in this tab: the last demand's button saves them all.
   const n = demands.length;
   return {
-    label: `माँग ${n} देखें`, iconEnd: "next", href: `${base}/demand/${n}`,
-    info: `आपके जवाब अभी सहेजे नहीं गए। माँग ${n} खोलकर 'नतीजा देखें' दबाएं।`,
+    label: tr(`माँग ${n} देखें`, `See demand ${n}`), iconEnd: "next", href: `${base}/demand/${n}`,
+    info: tr(`आपके जवाब अभी सहेजे नहीं गए। माँग ${n} खोलकर 'नतीजा देखें' दबाएं।`, `Your answers are not saved yet. Open demand ${n} and press 'See result'.`),
   };
 }

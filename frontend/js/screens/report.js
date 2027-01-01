@@ -21,16 +21,17 @@ import {
 import { PASTE_HELP } from "../text.js";
 import { endNewFlow, forgetNewFlow, leaveStale, newCaseId } from "./report-case.js";
 import { photoArea } from "./report-photo.js";
+import { tr } from "../lang.js";
 
-const INTRO = "विभाग ने आपकी शिकायत पर जो लिखा जवाब दिया (निस्तारण रिपोर्ट), उसे यहाँ डालें।";
-const REPLACE_WARNING = "नई रिपोर्ट डालने पर आपके पहले के जवाब हट जाएंगे।";
-const TO_AI = "जाँच के लिए शिकायत और रिपोर्ट का पाठ AI सेवा को जाएगा, सरकार को नहीं।";
+const INTRO = tr("विभाग ने आपकी शिकायत पर जो लिखा जवाब दिया (निस्तारण रिपोर्ट), उसे यहाँ डालें।", "Put here the written reply the department gave on your complaint (the disposal report).");
+const REPLACE_WARNING = tr("नई रिपोर्ट डालने पर आपके पहले के जवाब हट जाएंगे।", "If you put in a new report, your earlier answers will be removed.");
+const TO_AI = tr("जाँच के लिए शिकायत और रिपोर्ट का पाठ AI सेवा को जाएगा, सरकार को नहीं।", "For the check, the complaint and report text will go to an AI service, not to the government.");
 // The server did not say which checker it uses: say it MAY go to an AI service rather than nothing.
-const TO_AI_MAYBE = "जाँच के लिए शिकायत और रिपोर्ट का पाठ AI सेवा को जा सकता है, सरकार को नहीं।";
-const EMPTY = "पहले रिपोर्ट का पाठ डालें: फोटो से या लिखकर।";
-const START = "जाँच शुरू करें";
-const START_AFTER_PHOTO = "पाठ सही है, जाँच शुरू करें"; // the citizen confirms photo text before it is used
-const RETRY = "फिर कोशिश करें";
+const TO_AI_MAYBE = tr("जाँच के लिए शिकायत और रिपोर्ट का पाठ AI सेवा को जा सकता है, सरकार को नहीं।", "For the check, the complaint and report text may go to an AI service, not to the government.");
+const EMPTY = tr("पहले रिपोर्ट का पाठ डालें: फोटो से या लिखकर।", "First put in the report text: from a photo or by typing.");
+const START = tr("जाँच शुरू करें", "Start the check");
+const START_AFTER_PHOTO = tr("पाठ सही है, जाँच शुरू करें", "The text is correct, start the check"); // the citizen confirms photo text before it is used
+const RETRY = tr("फिर कोशिश करें", "Try again");
 
 export async function render(ctx) {
   if (ctx.id === undefined) return renderNew(ctx);
@@ -86,7 +87,7 @@ function form(ctx, o) {
 
   // No placeholder: it can look like text that is already filled in.
   const box = el("textarea", { id: "report", rows: 8, value: getReport(o.scope), "aria-describedby": "report-msg report-help" });
-  const msg = sayable(msgBox(), "संदेश");
+  const msg = sayable(msgBox(), tr("संदेश", "Message"));
   msg.id = "report-msg";
   const go = mainButton({ label: START, icon: "check", onClick: check });
   go.setAttribute("aria-describedby", "report-msg"); // after a failure, focus on the button reads the reason
@@ -107,23 +108,23 @@ function form(ctx, o) {
   });
   const aiText = !o.health ? TO_AI_MAYBE : o.health.provider === "anthropic" ? TO_AI : null;
   const ai = aiText ? el("p", { class: "privacy report-ai" }, icon("info"), el("span", {}, aiText)) : null;
-  const save = isNew ? textLink({ label: "रिपोर्ट अभी नहीं मिली? मामला सहेजें", onClick: saveOnly }) : null;
+  const save = isNew ? textLink({ label: tr("रिपोर्ट अभी नहीं मिली? मामला सहेजें", "No report yet? Save the case"), onClick: saveOnly }) : null;
   // The heading block ends with the main button's words as they are NOW ("फिर कोशिश करें" after a failure).
-  const intro = sayable(screenHead("विभाग की रिपोर्ट", { demo: o.demo }, el("p", {}, INTRO)), "परिचय",
-    (node) => [shownText(node), label === RETRY ? `'${RETRY}' दबाएं।` : `फिर '${label}' दबाएं।`]);
+  const intro = sayable(screenHead(tr("विभाग की रिपोर्ट", "The department's report"), { demo: o.demo }, el("p", {}, INTRO)), tr("परिचय", "Intro"),
+    (node) => [shownText(node), label === RETRY ? tr(`'${RETRY}' दबाएं।`, `Press '${RETRY}'.`) : tr(`फिर '${label}' दबाएं।`, `Then press '${label}'.`)]);
 
   // Kept in one list, so the wait state can swap them out and a failure can put them back unchanged.
   const view = [
     stepBar(2),
     intro,
-    o.warn ? sayable(notice(REPLACE_WARNING, "warn"), "चेतावनी") : null,
-    sayFold("आपकी शिकायत", "आपकी शिकायत", fullText(o.complaint)),
+    o.warn ? sayable(notice(REPLACE_WARNING, "warn"), tr("चेतावनी", "Warning")) : null,
+    sayFold(tr("आपकी शिकायत", "Your complaint"), tr("आपकी शिकायत", "Your complaint"), fullText(o.complaint)),
     photo.node,
     el("div", { class: "field" },
       // After a photo, this box holds the text the machine read: hearing it helps compare with the paper.
-      sayField(el("div", {}, el("label", { for: "report" }, "रिपोर्ट का पूरा पाठ (बदल सकते हैं)"), box), "रिपोर्ट का पाठ"),
-      sayable(el("p", { class: "help", id: "report-help" }, PASTE_HELP), "चिपकाने का तरीका")),
-    ai ? sayable(ai, "जाँच की बात") : null,
+      sayField(el("div", {}, el("label", { for: "report" }, tr("रिपोर्ट का पूरा पाठ (बदल सकते हैं)", "Full text of the report (you can change it)")), box), tr("रिपोर्ट का पाठ", "Report text")),
+      sayable(el("p", { class: "help", id: "report-help" }, PASTE_HELP), tr("चिपकाने का तरीका", "How to paste"))),
+    ai ? sayable(ai, tr("जाँच की बात", "About the check")) : null,
     msg,
     go, // in the page flow, right under the box: the phone keyboard never covers it
     save ? el("div", { class: "text-link-center" }, save) : null,
@@ -141,7 +142,7 @@ function form(ctx, o) {
     }
     keep();
     stop(); // the words being read out are no longer on screen
-    const wait = waitPanel("आपकी हर माँग को रिपोर्ट से मिलाया जा रहा है।", "कुछ सेकंड लगेंगे। यह पेज बंद न करें।");
+    const wait = waitPanel(tr("आपकी हर माँग को रिपोर्ट से मिलाया जा रहा है।", "Each of your demands is being matched with the report."), tr("कुछ सेकंड लगेंगे। यह पेज बंद न करें।", "This will take a few seconds. Do not close this page."));
     showScreen(waitView(o.demo, wait.node));
     let id = o.caseId;
     let reused = false;
@@ -186,7 +187,7 @@ function form(ctx, o) {
   async function saveOnly() {
     if (wasCreated()) return leaveStale();
     setMsg(msg, "");
-    setBusy(save, "सहेजा जा रहा है…");
+    setBusy(save, tr("सहेजा जा रहा है…", "Saving…"));
     saving = true;
     lock();
     let made;
@@ -222,8 +223,8 @@ function form(ctx, o) {
 // The wait state: the 3D sheet being checked, no fake percentage; waitPanel adds "थोड़ा और समय लग
 // रहा है…" after 20 s.
 function waitView(demo, panel) {
-  const busy = mainButton({ label: "जाँच हो रही है…" });
+  const busy = mainButton({ label: tr("जाँच हो रही है…", "Checking…") });
   busy.disabled = true;
   busy.setAttribute("aria-busy", "true");
-  return [stepBar(2), screenHead("जाँच हो रही है", { demo }), panel, busy];
+  return [stepBar(2), screenHead(tr("जाँच हो रही है", "Checking"), { demo }), panel, busy];
 }

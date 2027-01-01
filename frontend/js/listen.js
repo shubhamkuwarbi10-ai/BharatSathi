@@ -10,6 +10,7 @@
 import { el, fold } from "./dom.js";
 import { icon } from "./icons.js";
 import { canSpeak, prepare, speak, stop } from "./speech.js";
+import { tr } from "./lang.js";
 import { blockTip, cleanText, fieldText, hintTexts, nextChoice, statusText, tabArrival } from "./say.js";
 
 const providers = new WeakMap(); // block -> (block) => texts; no entry = the block's shown text
@@ -218,8 +219,8 @@ export function listenDock() {
     speaking = on;
     node.classList.toggle("is-speaking", on);
     button.replaceChildren(...(on
-      ? [icon("stop"), el("span", {}, "रोकें"), el("span", { class: "dock-bars", "aria-hidden": "true" }, el("span"), el("span"), el("span"))]
-      : [icon("speaker"), el("span", {}, "सुनें")]));
+      ? [icon("stop"), el("span", {}, tr("रोकें", "Stop")), el("span", { class: "dock-bars", "aria-hidden": "true" }, el("span"), el("span"), el("span"))]
+      : [icon("speaker"), el("span", {}, tr("सुनें", "Listen"))]));
   };
   show(false);
   button.addEventListener("click", () => {

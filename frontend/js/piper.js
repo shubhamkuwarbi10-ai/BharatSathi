@@ -103,7 +103,8 @@ export function unlock() {
 
 // Plays the parts in order. onDone() after the last one; onFail(i) when part i could not be made or
 // played (the caller then speaks parts i… with the browser's voice). Neither runs after stopPiper().
-export function playParts(parts, onDone, onFail) {
+// pauses[i]: ms of silence after part i (speech.js speechPlan); the next part is fetched meanwhile.
+export function playParts(parts, onDone, onFail, pauses = []) {
   stopPiper();
   if (!player) player = new window.Audio();
   const controller = new AbortController();
@@ -144,6 +145,9 @@ export function playParts(parts, onDone, onFail) {
         next = i + 1 < parts.length ? fetchPart(i + 1) : null; // made while this part plays
         if (next) next.catch(() => {}); // its failure is handled when its turn comes
         await play(url);
+        if (next && pauses[i] > 0 && !stopped) {
+          await new Promise((resolve) => { release = resolve; setTimeout(resolve, pauses[i]); });
+        }
       } catch {
         if (!stopped) { current = null; cleanUp(); onFail(i); }
         return;

@@ -17,10 +17,11 @@ import { quoteSpeech, resultRowSpeech, statusSpeech } from "../spoken.js";
 import { clearEditReturn, getAnswers, isDraftStale, setEditReturn } from "../store.js";
 import { MAKE_NEW, NEED_ANSWERS, SAVED_TEXT, STALE_DRAFT_TEXT, unsavedChangeText } from "../text.js";
 import { makeFeedback } from "./feedback.js";
+import { tr } from "../lang.js";
 
-const TITLE = "आपकी बात के बाद नतीजा";
-const CHANGE_HINT = "जवाब बदलने पर फ़ीडबैक फिर से बनेगा।";
-const NEXT_STEP = "विभाग तक अपनी बात पहुँचाने के लिए फ़ीडबैक बनाएं और सरकारी पोर्टल पर खुद डालें।";
+const TITLE = tr("आपकी बात के बाद नतीजा", "Result after your answers");
+const CHANGE_HINT = tr("जवाब बदलने पर फ़ीडबैक फिर से बनेगा।", "If you change an answer, the feedback will be made again.");
+const NEXT_STEP = tr("विभाग तक अपनी बात पहुँचाने के लिए फ़ीडबैक बनाएं और सरकारी पोर्टल पर खुद डालें।", "To take your point to the department, make the feedback and put it on the government portal yourself.");
 
 export async function render(ctx) {
   const id = ctx.id;
@@ -49,8 +50,8 @@ export async function render(ctx) {
   const unsaved = u >= 0 ? unsavedChangeText(u + 1) : null;
   // The stale note only while no new draft exists; the new draft replaces the old one.
   const stale = isDraftStale(id) && !c.feedback_draft;
-  const msg = sayable(msgBox(), "संदेश");
-  const main = unsaved ? editButton(id, u + 1, `माँग ${u + 1} खोलें`) : feedbackButton(ctx, c, msg, stale);
+  const msg = sayable(msgBox(), tr("संदेश", "Message"));
+  const main = unsaved ? editButton(id, u + 1, tr(`माँग ${u + 1} खोलें`, `Open demand ${u + 1}`)) : feedbackButton(ctx, c, msg, stale);
   // The block nearest the main button ends with its words, as they are NOW (an error can change them).
   const press = (node) => [shownText(node), pressLine(main.textContent.trim())];
 
@@ -58,14 +59,14 @@ export async function render(ctx) {
     stepBar(4),
     screenHead(TITLE, { demo: c.synthetic }),
     sayable(el("div", { class: "result-status" },
-      el("p", { class: "result-status-label" }, "शिकायत की स्थिति:"),
-      statusChip(c.status, "chip-big")), "स्थिति", () => statusSpeech(c)), // the server's status, never computed here
-    sayable(notice(SAVED_TEXT, "ok"), "सहेजा गया"),
-    unsaved ? sayable(notice(unsaved, "warn"), "सहेजना बाकी", press) : null,
-    stale ? sayable(notice(STALE_DRAFT_TEXT, "info"), "फ़ीडबैक पुराना") : null,
+      el("p", { class: "result-status-label" }, tr("शिकायत की स्थिति:", "Complaint status:")),
+      statusChip(c.status, "chip-big")), tr("स्थिति", "Status"), () => statusSpeech(c)), // the server's status, never computed here
+    sayable(notice(SAVED_TEXT, "ok"), tr("सहेजा गया", "Saved")),
+    unsaved ? sayable(notice(unsaved, "warn"), tr("सहेजना बाकी", "Not saved yet"), press) : null,
+    stale ? sayable(notice(STALE_DRAFT_TEXT, "info"), tr("फ़ीडबैक पुराना", "Old feedback")) : null,
     el("ol", { class: "result-list" }, demands.map((d, i) => resultRow(c, d, i + 1))),
-    sayable(el("p", { class: "small" }, CHANGE_HINT), "जवाब बदलना"),
-    unsaved ? null : sayable(notice(NEXT_STEP, "info"), "आगे क्या करें", press),
+    sayable(el("p", { class: "small" }, CHANGE_HINT), tr("जवाब बदलना", "Changing answers")),
+    unsaved ? null : sayable(notice(NEXT_STEP, "info"), tr("आगे क्या करें", "What to do next"), press),
     // The message box sits right above the button, so an error is read where the citizen looks.
     pinned(msg, main),
   );
@@ -73,11 +74,11 @@ export async function render(ctx) {
 
 // Some demand has no saved answer yet: say so and send the citizen back to the demand list.
 function showNeedAnswers(c, id) {
-  const label = "माँगों पर बताएं";
+  const label = tr("माँगों पर बताएं", "Answer the demands");
   showScreen(
     stepBar(4),
     screenHead(TITLE, { demo: c.synthetic }),
-    sayable(notice(NEED_ANSWERS, "info"), "ज़रूरी बात", () => [NEED_ANSWERS, pressLine(label)]),
+    sayable(notice(NEED_ANSWERS, "info"), tr("ज़रूरी बात", "Important"), () => [NEED_ANSWERS, pressLine(label)]),
     mainButton({ label, iconEnd: "next", href: `#/case/${id}` }),
   );
 }
@@ -88,12 +89,12 @@ function showNeedAnswers(c, id) {
 // listening block, the quote in the fold another; the fold and the button are not in either.
 function resultRow(c, d, n) {
   const quote = verifiedQuote(d);
-  const said = `आपने कहा: ${answerText(d)}${d.note ? ` — ${d.note}` : ""}`;
+  const said = tr(`आपने कहा: ${answerText(d)}${d.note ? ` — ${d.note}` : ""}`, `You said: ${answerText(d)}${d.note ? ` — ${d.note}` : ""}`);
   const href = `#/case/${c.id}/demand/${n}/edit`;
-  const change = outlineButton({ label: "बदलें", icon: "pencil", href, small: true });
+  const change = outlineButton({ label: tr("बदलें", "Change"), icon: "pencil", href, small: true });
   change.addEventListener("click", () => setEditReturn(href)); // the edit screen comes BACK here
   // Three "बदलें" in a row sound the same to a screen reader: say which demand (hidden from sight).
-  change.append(el("span", { class: "visually-hidden" }, ` (माँग ${n})`));
+  change.append(el("span", { class: "visually-hidden" }, tr(` (माँग ${n})`, ` (demand ${n})`)));
   const text = el("div", { class: "result-text" },
     el("h3", {}, `${n}. `, d.demand_hi),
     el("div", { class: "result-verdict" },
@@ -102,10 +103,10 @@ function resultRow(c, d, n) {
     // Never explanation_hi or next_step_hi here; for a not-found quote only the fixed text.
     d.evidence_status === "not_found" ? notice(notFoundText(d, c.report_unclear), "warn") : null);
   return el("li", { class: "card result-row" },
-    sayable(text, `माँग ${n} का नतीजा`, () => resultRowSpeech(c, d, n), { group: "हर माँग का नतीजा" }),
-    quote ? fold("रिपोर्ट में लिखा है",
+    sayable(text, tr(`माँग ${n} का नतीजा`, `Demand ${n} result`), () => resultRowSpeech(c, d, n), { group: tr("हर माँग का नतीजा", "Each demand's result") }),
+    quote ? fold(tr("रिपोर्ट में लिखा है", "The report says"),
       sayable(el("blockquote", { class: "quote" }, el("p", { class: "quote-text" }, `“${quote}”`)),
-        `माँग ${n}: रिपोर्ट की बात`, () => [quoteSpeech(quote)])) : null,
+        tr(`माँग ${n}: रिपोर्ट की बात`, `Demand ${n}: what the report says`), () => [quoteSpeech(quote)])) : null,
     el("div", { class: "result-actions" }, change));
 }
 
@@ -122,10 +123,10 @@ function editButton(id, n, label) {
 function feedbackButton(ctx, c, msg, stale) {
   const id = c.id;
   if (c.feedback_draft) {
-    return mainButton({ label: "फ़ीडबैक देखें", iconEnd: "next", href: `#/case/${id}/feedback` });
+    return mainButton({ label: tr("फ़ीडबैक देखें", "See feedback"), iconEnd: "next", href: `#/case/${id}/feedback` });
   }
   // "नया" after the answers changed, as on Step 5, so the same action has one name.
-  const button = mainButton({ label: stale ? MAKE_NEW : "फ़ीडबैक बनाएं", icon: "pencil", onClick: make });
+  const button = mainButton({ label: stale ? MAKE_NEW : tr("फ़ीडबैक बनाएं", "Make feedback"), icon: "pencil", onClick: make });
   async function make() {
     const draft = await makeFeedback(ctx, id, button, msg);
     if (draft !== null) location.hash = `#/case/${id}/feedback`;

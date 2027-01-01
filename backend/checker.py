@@ -30,6 +30,7 @@ log = logging.getLogger(__name__)
 # Shown to the citizen (HTTP 502), so simple Hindi with something they can do; the technical
 # reason goes to the server log instead.
 WRONG_DEMANDS_MSG = "जाँच ठीक से पूरी नहीं हो सकी। थोड़ी देर बाद फिर कोशिश करें।"
+NO_DEMANDS_MSG = "शिकायत में कोई माँग नहीं मिली। शिकायत का पाठ जाँचें।"
 UNCLEAR_HI = "रिपोर्ट का पाठ साफ़ नहीं पढ़ा जा सका, इसलिए इस माँग की जाँच नहीं हो सकी।"
 UNCLEAR_NEXT_HI = "रिपोर्ट का पूरा और साफ़ पाठ दोबारा पेस्ट करें।"
 
@@ -131,7 +132,7 @@ def check_case(
         demands = provider.split_demands(complaint)
     demands = [d.strip() for d in demands or [] if d and d.strip()]
     if not demands:
-        raise ProviderError("शिकायत में कोई माँग नहीं मिली। शिकायत का पाठ जाँचें।")
+        raise ProviderError(NO_DEMANDS_MSG)
 
     out = _align(provider.label_demands(complaint, report, demands), demands)
 

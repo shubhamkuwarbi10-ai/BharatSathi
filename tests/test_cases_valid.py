@@ -26,7 +26,8 @@ def test_there_are_cases_in_both_splits():
 @pytest.mark.parametrize("path", FILES, ids=[f"{f.parent.name}/{f.name}" for f in FILES])
 def test_case_file_is_valid(path):
     case = json.loads(path.read_text(encoding="utf-8"))
-    assert set(case) == KEYS
+    assert KEYS <= set(case) <= KEYS | {"title_en"}  # title_en: the English title (the page's English switch)
+    assert not re.search(r"[\u0900-\u097F]", case.get("title_en", "")), "title_en is the English title"
     assert case["synthetic"] is True, "only synthetic cases are allowed"
     assert case["split"] == path.parent.name and case["id"] == path.stem
     assert not re.search(r"\d{10}", case["complaint"] + case["report"]), "looks like a phone number"

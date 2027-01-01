@@ -3,6 +3,7 @@
   "synthetic": true,
   "split": "dev",
   "title": "कूड़ा उठान और स्ट्रीट लाइट",
+  "title_en": "Garbage pickup and street lights",
   "department": "नगर पालिका",
   "patterns": ["claim_done", "satisfied_claim", "partial_work", "generic_closure", "info_given"],
   "complaint": "मोहल्ला कटरा नयाबाग, वार्ड संख्या 9 में दो हफ्ते से कूड़ा नहीं उठा है, चारों तरफ बदबू है, कूड़ा उठवाया जाए। हमारी गली की सातों स्ट्रीट लाइटें खराब हैं, रात में अंधेरा रहता है, इन्हें ठीक कराया जाए। गली के मोड़ पर एक बड़ा कूड़ेदान रखवाया जाए। कूड़ा गाड़ी किस समय आती है, यह भी बताया जाए।",

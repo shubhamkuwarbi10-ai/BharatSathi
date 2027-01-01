@@ -5,6 +5,7 @@
  * never with innerHTML, so it can never run as code.
  */
 import { icon } from "./icons.js";
+import { isEn, tr } from "./lang.js";
 
 // el("p", { class: "x" }, "text", node) -> <p class="x">text<node></p>
 // Strings become text nodes. Attributes: "class", "value", "on<event>" (a listener), anything else
@@ -97,9 +98,9 @@ export function fullText(text) {
 export function formatDate(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso || "";
-  return date.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
+  return date.toLocaleDateString(isEn ? "en-IN" : "hi-IN", { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function countDemands(n) {
-  return n === 1 ? "1 माँग" : `${n} माँगें`;
+  return n === 1 ? tr("1 माँग", "1 demand") : tr(`${n} माँगें`, `${n} demands`);
 }

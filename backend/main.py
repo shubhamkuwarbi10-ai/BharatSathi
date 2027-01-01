@@ -27,7 +27,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import checker, config, db, rules, tts
+from . import checker, config, db, messages_en, rules, tts
 from .providers import get_provider, provider_model
 from .providers.base import OCR_NEEDS_KEY_HI, Provider, ProviderError
 from .schemas import Answer, FeedbackInput, FeedbackItem, OcrResult
@@ -45,6 +45,15 @@ PHOTO_SIZE_UNKNOWN_MSG = "फोटो ठीक से नहीं पहु�
 # Text that is not valid Unicode (a lone surrogate, or bytes that are not UTF-8) cannot be saved.
 BROKEN_TEXT_MSG = "पाठ के कुछ अक्षर ठीक से नहीं पहुँचे। पाठ दोबारा लिखें या पेस्ट करें, फिर कोशिश करें।"
 SAVE_AGAIN_MSG = "आपके जवाब अभी सहेजे नहीं जा सके। फिर से कोशिश करें।"
+NOT_FOUND_MSG = "यह शिकायत नहीं मिली।"
+OTHER_DEMANDS_MSG = "एक या अधिक माँगें इस शिकायत की नहीं हैं। पेज दोबारा खोलें।"
+EMPTY_COMPLAINT_MSG = "शिकायत का पाठ खाली है। कृपया अपनी शिकायत लिखें या पेस्ट करें।"
+EMPTY_REPORT_MSG = "रिपोर्ट का पाठ खाली है। कृपया विभाग की रिपोर्ट पेस्ट करें।"
+EMPTY_PHOTO_MSG = "फोटो खाली है। दोबारा फोटो लें।"
+REPORT_FIRST_MSG = "पहले विभाग की रिपोर्ट जोड़ें, फिर फ़ीडबैक बनाएं।"
+TOO_LONG_TEMPLATE = "{what} बहुत लंबा है ({limit} अक्षरों से कम रखें)।"  # the 413 for a too-long text
+COMPLAINT_WHAT = "शिकायत का पाठ"
+REPORT_WHAT = "रिपोर्ट का पाठ"
 # A note says what really happened on ONE demand: a few lines. 2,000 characters (about a page of Hindi)
 # is far more than that and keeps the feedback draft and the model prompt short. The note box's maxlength
 # in frontend/js/screens/demand.js must be the same number (tests/test_api_hardening.py checks it).
@@ -201,7 +210,7 @@ def get_case_or_404(session: Session, case_id: int) -> db.Case:
     # Ids start at 1, and SQLite cannot even look up one above MAX_DB_ID (OverflowError, a plain 500).
     case = session.get(db.Case, case_id) if 1 <= case_id <= MAX_DB_ID else None
     if case is None:
-        raise HTTPException(status_code=404, detail="यह शिकायत नहीं मिली।")
+        raise HTTPException(status_code=404, detail=NOT_FOUND_MSG)
     return case
 
 
@@ -229,7 +238,7 @@ def clear_draft(case: db.Case) -> None:
 def check_length(text: str, what: str, limit: Optional[int] = None) -> None:
     limit = limit or config.MAX_TEXT_CHARS  # complaints and reports; notes pass MAX_NOTE_CHARS
     if len(text) > limit:
-        raise HTTPException(status_code=413, detail=f"{what} बहुत लंबा है ({limit} अक्षरों से कम रखें)।")
+        raise HTTPException(status_code=413, detail=TOO_LONG_TEMPLATE.format(what=what, limit=limit))
 
 
 def save_answers(case: db.Case, answers: list[AnswerIn]) -> None:
@@ -237,7 +246,7 @@ def save_answers(case: db.Case, answers: list[AnswerIn]) -> None:
     by_id = {d.id: d for d in case.demands}
     # Check every id first, so a bad request changes nothing.
     if any(a.demand_id not in by_id for a in answers):
-        raise HTTPException(status_code=400, detail="एक या अधिक माँगें इस शिकायत की नहीं हैं। पेज दोबारा खोलें।")
+        raise HTTPException(status_code=400, detail=OTHER_DEMANDS_MSG)
     for a in answers:
         demand = by_id[a.demand_id]
         if demand.confirmation is None:
@@ -295,16 +304,16 @@ async def limit_photo_upload(request: Request, call_next):
     if request.method == "POST" and request.url.path == "/api/ocr":
         length = request.headers.get("content-length", "")
         if not length.isdigit():
-            return JSONResponse(status_code=411, content={"detail": PHOTO_SIZE_UNKNOWN_MSG})
+            return JSONResponse(status_code=411, content={"detail": messages_en.pick(request, PHOTO_SIZE_UNKNOWN_MSG)})
         if int(length) > config.MAX_PHOTO_BYTES + UPLOAD_SLACK:
-            return JSONResponse(status_code=413, content={"detail": PHOTO_TOO_LARGE_MSG})
+            return JSONResponse(status_code=413, content={"detail": messages_en.pick(request, PHOTO_TOO_LARGE_MSG)})
     return await call_next(request)
 
 
 @app.exception_handler(ProviderError)
 async def provider_error_handler(request: Request, exc: ProviderError) -> JSONResponse:
     # The provider's message is written for the user already, so pass it on as is.
-    return JSONResponse(status_code=502, content={"detail": str(exc)})
+    return JSONResponse(status_code=502, content={"detail": messages_en.pick(request, str(exc))})
 
 
 @app.exception_handler(RequestValidationError)
@@ -314,15 +323,16 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     # (this handler itself then failed with a plain 500).
     errors = [{"type": e["type"], "loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
     broken = any(e["type"] == "broken_text" for e in errors)
-    return JSONResponse(status_code=422, content={"detail": BROKEN_TEXT_MSG if broken else INVALID_INPUT_MSG,
-                                                  "errors": errors})
+    detail = messages_en.pick(request, BROKEN_TEXT_MSG if broken else INVALID_INPUT_MSG)
+    return JSONResponse(status_code=422, content={"detail": detail, "errors": errors})
 
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     # FastAPI answers a body that is not UTF-8 with an English 400. It is broken text, like a lone surrogate.
     if isinstance(exc.__cause__, UnicodeDecodeError):
-        return JSONResponse(status_code=422, content={"detail": BROKEN_TEXT_MSG})
+        return JSONResponse(status_code=422, content={"detail": messages_en.pick(request, BROKEN_TEXT_MSG)})
+    exc.detail = messages_en.pick(request, exc.detail)  # English only with X-Lang: en, and only a known message
     return await http_exception_handler(request, exc)  # FastAPI's own handler for everything else
 
 
@@ -335,26 +345,27 @@ def health(provider: Provider = Depends(get_provider_dep)):
 @app.post("/api/cases", status_code=201, response_model=CaseOut)
 def create_case(
     body: CaseCreate,
+    request: Request,
     session: Session = Depends(db.get_session),
     provider: Provider = Depends(get_provider_dep),
 ):
     complaint = body.complaint.strip()
     if not complaint:
-        raise HTTPException(status_code=400, detail="शिकायत का पाठ खाली है। कृपया अपनी शिकायत लिखें या पेस्ट करें।")
+        raise HTTPException(status_code=400, detail=EMPTY_COMPLAINT_MSG)
     report = (body.report or "").strip()
-    check_length(complaint, "शिकायत का पाठ")
-    check_length(report, "रिपोर्ट का पाठ")
+    check_length(complaint, COMPLAINT_WHAT)
+    check_length(report, REPORT_WHAT)
     title = (body.title or "").strip() or db.default_title(complaint)
     case = db.Case(title=title[:200], complaint=complaint)
     if report:  # no report yet -> the case stays "pending"
         check_and_save(case, report, provider)
     session.add(case)
     session.commit()
-    return case_out(case)
+    return messages_en.case_for(request, case_out(case))
 
 
 @app.get("/api/cases", response_model=list[CaseListItem])
-def list_cases(session: Session = Depends(db.get_session)):
+def list_cases(request: Request, session: Session = Depends(db.get_session)):
     # selectinload fetches all demands and answers in two extra queries, not one per case.
     stmt = (
         select(db.Case)
@@ -369,7 +380,7 @@ def list_cases(session: Session = Depends(db.get_session)):
         items.append(
             CaseListItem(
                 id=case.id,
-                title=case.title,
+                title=messages_en.case_title(request, case.title),
                 status=full.status,
                 synthetic=case.synthetic,
                 created_at=case.created_at,
@@ -382,25 +393,26 @@ def list_cases(session: Session = Depends(db.get_session)):
 
 
 @app.get("/api/cases/{case_id}", response_model=CaseOut)
-def get_case(case_id: int, session: Session = Depends(db.get_session)):
-    return case_out(get_case_or_404(session, case_id))
+def get_case(case_id: int, request: Request, session: Session = Depends(db.get_session)):
+    return messages_en.case_for(request, case_out(get_case_or_404(session, case_id)))
 
 
 @app.post("/api/cases/{case_id}/report", response_model=CaseOut)
 def add_report(
     case_id: int,
     body: ReportIn,
+    request: Request,
     session: Session = Depends(db.get_session),
     provider: Provider = Depends(get_provider_dep),
 ):
     case = get_case_or_404(session, case_id)
     report = body.report.strip()
     if not report:
-        raise HTTPException(status_code=400, detail="रिपोर्ट का पाठ खाली है। कृपया विभाग की रिपोर्ट पेस्ट करें।")
-    check_length(report, "रिपोर्ट का पाठ")
+        raise HTTPException(status_code=400, detail=EMPTY_REPORT_MSG)
+    check_length(report, REPORT_WHAT)
     check_and_save(case, report, provider)  # replaces old demands and clears old answers
     session.commit()
-    return case_out(case)
+    return messages_en.case_for(request, case_out(case))
 
 
 @app.post("/api/ocr", response_model=OcrResult)
@@ -412,7 +424,7 @@ def ocr(photo: UploadFile = File(...), provider: Provider = Depends(get_provider
     if len(data) > config.MAX_PHOTO_BYTES:
         raise HTTPException(status_code=413, detail=PHOTO_TOO_LARGE_MSG)
     if not data:
-        raise HTTPException(status_code=400, detail="फोटो खाली है। दोबारा फोटो लें।")
+        raise HTTPException(status_code=400, detail=EMPTY_PHOTO_MSG)
     media_type = sniff_image(data)
     if media_type is None:
         raise HTTPException(status_code=400, detail=PHOTO_TYPE_MSG)
@@ -422,7 +434,7 @@ def ocr(photo: UploadFile = File(...), provider: Provider = Depends(get_provider
 
 
 @app.post("/api/cases/{case_id}/confirm", response_model=CaseOut)
-def confirm(case_id: int, body: ConfirmIn, session: Session = Depends(db.get_session)):
+def confirm(case_id: int, body: ConfirmIn, request: Request, session: Session = Depends(db.get_session)):
     for a in body.answers:  # before anything is read: a too-long note saves nothing
         check_length(a.note.strip(), NOTE_WHAT, MAX_NOTE_CHARS)
     for _ in range(SAVE_TRIES):
@@ -438,7 +450,7 @@ def confirm(case_id: int, body: ConfirmIn, session: Session = Depends(db.get_ses
             # no row). Read again: the next try answers the Hindi 400 for demands that are gone.
             session.rollback()
             continue
-        return case_out(case)
+        return messages_en.case_for(request, case_out(case))
     raise HTTPException(status_code=409, detail=SAVE_AGAIN_MSG)
 
 
@@ -450,7 +462,7 @@ def feedback(
 ):
     case = get_case_or_404(session, case_id)
     if case.report is None:
-        raise HTTPException(status_code=400, detail="पहले विभाग की रिपोर्ट जोड़ें, फिर फ़ीडबैक बनाएं।")
+        raise HTTPException(status_code=400, detail=REPORT_FIRST_MSG)
     used = saved_answers(case)  # the draft below is built from exactly these answers
     items = []
     for d in case.demands:

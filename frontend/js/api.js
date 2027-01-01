@@ -3,6 +3,7 @@
  * All paths start with /api on the server that served this page. Nothing goes to any other site,
  * and nothing is ever submitted to a government portal.
  */
+import { isEn, tr } from "./lang.js";
 
 // Time limits (ms). The check and the feedback draft can call an AI model twice, which can take a
 // minute on a slow line; a phone with no answer after this long gets a message and a retry button.
@@ -17,14 +18,16 @@ export const TIMEOUT = {
 // After this long a wait screen adds "थोड़ा और समय लग रहा है…".
 export const SLOW_MS = 20000;
 
-const OFFLINE_MSG = "सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें और थोड़ी देर बाद दोबारा कोशिश करें।";
-const TIMEOUT_MSG = "जवाब आने में बहुत देर हुई। इंटरनेट जाँचें और फिर कोशिश करें।";
+const OFFLINE_MSG = tr("सर्वर से संपर्क नहीं हो सका। इंटरनेट जाँचें और थोड़ी देर बाद दोबारा कोशिश करें।", "Could not reach the server. Check the internet and try again after a while.");
+// In English the server answers its error messages in English too.
+const LANG_HEADER = isEn ? { "X-Lang": "en" } : {};
+const TIMEOUT_MSG = tr("जवाब आने में बहुत देर हुई। इंटरनेट जाँचें और फिर कोशिश करें।", "The reply took too long. Check the internet and try again.");
 
 // api("/api/cases", { method: "POST", body: {...}, timeout: TIMEOUT.check })
 // Throws an Error whose message is Hindi; err.status is the HTTP status (0 = no answer),
 // err.timeout is true when the time limit ran out.
 export async function api(path, options = {}) {
-  const init = { method: options.method || "GET", headers: { Accept: "application/json" } };
+  const init = { method: options.method || "GET", headers: { Accept: "application/json", ...LANG_HEADER } };
   if (options.body instanceof FormData) {
     init.body = options.body; // the browser sets the multipart Content-Type itself
   } else if (options.body !== undefined) {
@@ -60,7 +63,7 @@ export async function apiAudio(path, body, { signal, timeout = TIMEOUT.speech } 
   try {
     const response = await fetch(path, {
       method: "POST", body: JSON.stringify(body), signal: controller.signal,
-      headers: { Accept: "audio/wav", "Content-Type": "application/json" },
+      headers: { Accept: "audio/wav", "Content-Type": "application/json", ...LANG_HEADER },
     });
     if (!response.ok) throw failure(errorText(await response.json().catch(() => null), response.status), response.status, false);
     // A 200 that is not audio (a Wi-Fi login page in between) is a failure, not a clip that cannot play.
@@ -86,7 +89,7 @@ function failure(message, status, timeout) {
 function errorText(data, status) {
   const detail = data && data.detail;
   if (typeof detail === "string" && detail) return detail;
-  return `कुछ गड़बड़ हो गई (त्रुटि ${status})। दोबारा कोशिश करें।`;
+  return tr(`कुछ गड़बड़ हो गई (त्रुटि ${status})। दोबारा कोशिश करें।`, `Something went wrong (error ${status}). Please try again.`);
 }
 
 // GET /api/health: { provider, model, ocr }, or null if the server did not answer. A good answer is

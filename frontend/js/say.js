@@ -4,21 +4,22 @@
  * chosen, सुनें says how it works and names the blocks on the page.
  * No page access here, so tests/frontend/ checks every function with Node.
  */
+import { tr } from "./lang.js";
 
-export const HINT = "जो हिस्सा सुनना है, उसे छुएं, फिर 'सुनें' दबाएं।";
-export const NOTHING_CHOSEN = "कुछ नहीं चुना · जो सुनना है उसे छुएं";
-export const EMPTY_BOX = "बॉक्स अभी खाली है।";
+export const HINT = tr("जो हिस्सा सुनना है, उसे छुएं, फिर 'सुनें' दबाएं।", "Touch the part you want to hear, then press 'Listen'.");
+export const NOTHING_CHOSEN = tr("कुछ नहीं चुना · जो सुनना है उसे छुएं", "Nothing chosen · touch what you want to hear");
+export const EMPTY_BOX = tr("बॉक्स अभी खाली है।", "The box is empty now.");
 
 // The dock's one-line status: what सुनें will read now.
 export function statusText(name) {
-  return name ? `चुना: ${name}` : NOTHING_CHOSEN;
+  return name ? tr(`चुना: ${name}`, `Chosen: ${name}`) : NOTHING_CHOSEN;
 }
 
 // What सुनें says when nothing is chosen. labels: the names of the blocks on the page, top to
 // bottom; a repeated name (several cards of one kind share a group name) is said once.
 export function hintTexts(labels) {
   const unique = [...new Set([].concat(labels || []).map(cleanText).filter(Boolean))];
-  return unique.length ? [HINT, `इस पेज पर: ${unique.join(", ")}।`] : [HINT];
+  return unique.length ? [HINT, tr(`इस पेज पर: ${unique.join(", ")}।`, `On this page: ${unique.join(", ")}.`)] : [HINT];
 }
 
 // Screen text -> text for the voice. Line breaks stay (speech.js makes each line its own
@@ -55,8 +56,8 @@ export function tabArrival(current, field, backwards = false) {
 
 // What a screen reader adds to a block (aria-description): that it can be chosen, or that it is.
 // The block keeps its own role (heading, list, live message); only this text is added.
-export const CHOOSE_TIP = "सुनने के लिए इसे चुनें, फिर ऊपर 'सुनें' दबाएं।";
-export const CHOSEN_TIP = "चुना हुआ। सुनने के लिए ऊपर 'सुनें' दबाएं।";
+export const CHOOSE_TIP = tr("सुनने के लिए इसे चुनें, फिर ऊपर 'सुनें' दबाएं।", "Choose this to hear it, then press 'Listen' at the top.");
+export const CHOSEN_TIP = tr("चुना हुआ। सुनने के लिए ऊपर 'सुनें' दबाएं।", "Chosen. To hear it, press 'Listen' at the top.");
 export function blockTip(isChosen) {
   return isChosen ? CHOSEN_TIP : CHOOSE_TIP;
 }
@@ -64,5 +65,5 @@ export function blockTip(isChosen) {
 // The last line of a screen's first block: the words on the main button, so a citizen who cannot
 // read it hears what to press. Only for a button BELOW the block (pass no label otherwise).
 export function pressLine(label) {
-  return label ? `आगे बढ़ने के लिए नीचे '${label}' दबाएं।` : "";
+  return label ? tr(`आगे बढ़ने के लिए नीचे '${label}' दबाएं।`, `To go on, press '${label}' below.`) : "";
 }
