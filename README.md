@@ -1,31 +1,234 @@
 # BharatSathi (भारतसाथी)
 
-Team Avengers, Graphic Era Hill University (Bhimtal). Hack UP 2026, Track 1: AI for Bharat & Vernacular Tech.
+**Team Avengers**, Graphic Era Hill University (Bhimtal)
+**Hack UP 2026**, Track 1: AI for Bharat & Vernacular Tech
 
-A citizen pastes their grievance (Jansunwai / 1076) and the official Hindi disposal report.
-BharatSathi splits the complaint into separate demands, labels each one with an exact quote
-from the report, explains the result in simple Hindi (text and read-aloud audio), lets the
-citizen say what really happened, and drafts Hindi feedback that **the citizen submits on
-the portal themselves**. The app never submits to or scrapes any government portal.
+> A citizen pastes their grievance (Jansunwai / 1076) and the official Hindi disposal report.
+> BharatSathi splits the complaint into separate demands, labels each one with an exact quote
+> from the report, explains the result in simple Hindi (text and read-aloud audio), lets the
+> citizen say what really happened, and drafts Hindi feedback that **the citizen submits on
+> the portal themselves**. The app never submits to or scrapes any government portal.
 
-Status: working prototype. All cases in this repo are **synthetic**.
+| | |
+|---|---|
+| **Status** | Working prototype. All cases in this repo are **synthetic**. |
+| **Live demo** | **https://bharatsathi-43kd.onrender.com** |
+| **Demo note** | Render free plan: the first visit after 15 idle minutes takes about a minute, and cases are wiped on every restart. Use synthetic cases only. |
+| **Decisions** | [docs/DECISIONS.md](docs/DECISIONS.md): labels, rules and defaults (confirmed by the team on 2026-12-28) |
+| **Architecture** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): files, API and data formats |
 
-**Live demo: https://bharatsathi-43kd.onrender.com** (Render free plan: the first visit after
-15 idle minutes takes about a minute, and cases are wiped on every restart. Use synthetic cases only.)
+---
 
-- Labels, rules and defaults: [docs/DECISIONS.md](docs/DECISIONS.md) (confirmed by the team on 2026-12-28)
-- Files, API and data formats: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+## Table of contents
+
+1. [How it works](#how-it-works)
+2. [System design](#system-design)
+3. [Setup](#setup-windows-powershell)
+4. [Run](#run)
+5. [Hindi voice](#hindi-voice-piper-optional)
+6. [Deploy on Render](#deploy-render)
+7. [Deploy on Oracle Cloud](#deploy-oracle-cloud-always-free)
+8. [Tests and evaluation](#tests-and-evaluation)
+9. [Adding test cases](#adding-test-cases)
+10. [Known limitations](#known-limitations)
+
+---
+
+## How it works
+
+The screens follow one path of 5 steps:
+
+```mermaid
+flowchart LR
+    S1["1. शिकायत<br/>paste the complaint"] --> S2["2. रिपोर्ट<br/>paste the report or<br/>read it from a photo"]
+    S2 --> S3["3. माँगें<br/>one demand per screen:<br/>report's words + your answer"]
+    S3 --> S4["4. नतीजा"]
+    S4 --> S5["5. फ़ीडबैक<br/>copy it and paste it<br/>on the portal yourself"]
+```
+
+The design and its open questions are in `docs/DECISIONS.md` (UI redesign); the look is in `DESIGN.md`.
+
+### Case status
+
+A case shows "समाधान हुआ" only after the citizen says हाँ on every demand; until then it shows
+"जवाब मिला" (see `docs/DECISIONS.md`, Case status).
+
+```mermaid
+stateDiagram-v2
+    state "जवाब मिला" as Answered
+    state "समाधान हुआ" as Solved
+    [*] --> Answered : report checked
+    Answered --> Solved : citizen says हाँ on every demand
+```
+
+### Read-aloud
+
+To hear a part of a screen: tap it (it gets an ink frame and a "चुना" tab), then press सुनें in the
+bar at the top. With nothing chosen, सुनें says how to choose and names the parts of the page.
+The voice is the Piper Hindi voice when it is set up (see [Hindi voice](#hindi-voice-piper-optional)),
+else the device's own Hindi voice.
+
+---
+
+## System design
+
+### Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Browser"]
+        UI["Frontend<br/>5-step screens"]
+        DV["Device Hindi voice<br/>(fallback)"]
+    end
+
+    subgraph Server["App server: FastAPI + Uvicorn"]
+        API["API and static files<br/>backend/main.py"]
+        CHK["Checker<br/>split, label, quote"]
+        TTS["Piper TTS<br/>backend/tts.py"]
+    end
+
+    subgraph Providers["Checker providers"]
+        OFF["Offline rule-based<br/>(no AI)"]
+        CL["Claude API<br/>(also reads photos)"]
+    end
+
+    DB[("SQLite<br/>bharatsathi.db")]
+    VOICE[("Voice model, fixed lines,<br/>audio cache<br/>models/piper/")]
+
+    UI <--> API
+    UI -.-> DV
+    API --> CHK
+    CHK --> OFF
+    CHK --> CL
+    API <--> DB
+    API <--> TTS
+    TTS <--> VOICE
+```
+
+### Data flow diagram: Level 0 (context)
+
+```mermaid
+flowchart LR
+    C["Citizen"]
+    P(("BharatSathi"))
+    G["Government portal<br/>Jansunwai / 1076"]
+    AI["Claude API<br/>(optional)"]
+
+    C -- "complaint, report, answers" --> P
+    P -- "explanation, audio, feedback draft" --> C
+    P <-- "text or photo / result" --> AI
+    C -- "submits feedback manually" --> G
+    G -- "disposal report (citizen copies it)" --> C
+```
+
+There is no direct link between BharatSathi and the government portal.
+
+### Data flow diagram: Level 1
+
+```mermaid
+flowchart TB
+    C["Citizen"]
+    P1(("1. Take<br/>complaint and report"))
+    P2(("2. Split into<br/>demands"))
+    P3(("3. Label each demand<br/>with exact quote"))
+    P4(("4. Explain in Hindi<br/>text and audio"))
+    P5(("5. Record what<br/>really happened"))
+    P6(("6. Draft<br/>feedback"))
+    D1[("Cases")]
+    D2[("Demands")]
+    D3[("Citizen answers")]
+
+    C -- "text / photo" --> P1
+    P1 --> D1
+    D1 --> P2
+    P2 --> D2
+    D2 --> P3
+    P3 --> D2
+    D2 --> P4
+    P4 -- "explanation" --> C
+    C -- "answer per demand" --> P5
+    P5 --> D3
+    D2 --> P6
+    D3 --> P6
+    P6 -- "Hindi draft" --> C
+```
+
+### ER diagram
+
+> This is a conceptual model based on the behaviour described in this README. The exact table
+> and column names are in `backend/db.py`.
+
+```mermaid
+erDiagram
+    CASE_RECORD ||--o{ DEMAND : "is split into"
+    DEMAND ||--o| CITIZEN_ANSWER : "receives"
+    CASE_RECORD ||--o| FEEDBACK_DRAFT : "produces"
+
+    CASE_RECORD {
+        int id PK
+        text complaint_text
+        text report_text
+        string status
+    }
+    DEMAND {
+        int id PK
+        int case_id FK
+        text demand_text
+        string label
+        text report_quote
+        text explanation_hi
+    }
+    CITIZEN_ANSWER {
+        int id PK
+        int demand_id FK
+        string answer
+    }
+    FEEDBACK_DRAFT {
+        int id PK
+        int case_id FK
+        text feedback_hi
+    }
+```
+
+### Main request sequence
+
+```mermaid
+sequenceDiagram
+    actor C as Citizen
+    participant UI as Frontend
+    participant API as Backend
+    participant CHK as Checker
+    participant DB as SQLite
+
+    C->>UI: Paste complaint and report
+    UI->>API: Send both texts
+    API->>CHK: Split and label
+    CHK-->>API: Demands, labels, quotes
+    API->>DB: Save case
+    API-->>UI: Result in Hindi
+    C->>UI: Answer for each demand
+    UI->>API: Save answers
+    API->>DB: Update case
+    API-->>UI: Status and feedback draft
+    C->>C: Submits feedback on the portal
+```
+
+---
 
 ## Setup (Windows, PowerShell)
 
 Needs Python 3.10 or newer (tested on 3.12). If this folder is synced by OneDrive, read the
-OneDrive note below before you put a key into `.env`.
+[OneDrive note](#onedrive-note) before you put a key into `.env`.
+
+### 1. Install
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
+
+### 2. Choose a checker
 
 Without a key the app runs with the **offline rule-based checker** (no AI). Everything works
 except reading a report from a photo.
@@ -37,26 +240,38 @@ To use Claude, sign in or set a key. Never paste a key into a chat or commit it 
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-`.env` settings: `LLM_PROVIDER` (`auto` = Claude if `ANTHROPIC_API_KEY` is set, else offline;
-after `ant auth login` set `LLM_PROVIDER=anthropic`), `LLM_MODEL` (default `claude-opus-5-6`),
-`LLM_EFFORT` (default `medium`).
+### 3. `.env` settings
+
+| Setting | Meaning |
+|---|---|
+| `LLM_PROVIDER` | `auto` = Claude if `ANTHROPIC_API_KEY` is set, else offline; after `ant auth login` set `LLM_PROVIDER=anthropic` |
+| `LLM_MODEL` | default `claude-opus-5-6` |
+| `LLM_EFFORT` | default `medium` |
+
+Note: Claude Opus 5.6 needs 30-day data retention. If your organisation uses zero data
+retention, set `LLM_MODEL=claude-opus-5-5`. The Claude provider turns on the server-side
+refusal fallback (`fallbacks="default"`), so a refused request is retried on a fallback model.
+
+### OneDrive note
 
 **If this folder is synced by OneDrive** (or Google Drive, Dropbox), a key written into `.env` here
 is uploaded too, and so is `bharatsathi.db`. Prefer `ant auth login` (its credential is stored in your user profile,
 outside this folder) or a user-level `ANTHROPIC_API_KEY` environment variable, and keep the
 project outside the synced folder before any real complaint is typed into the app.
 
-Note: Claude Opus 5.6 needs 30-day data retention. If your organisation uses zero data
-retention, set `LLM_MODEL=claude-opus-5-5`. The Claude provider turns on the server-side
-refusal fallback (`fallbacks="default"`), so a refused request is retried on a fallback model.
-
 If the folder is synced, the `.venv` folder is synced too. That is slow but harmless; you can exclude it.
 
+---
+
 ## Run
+
+### Load demo cases
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.seed --reset
 ```
+
+### Start the server
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
@@ -66,18 +281,15 @@ Open http://localhost:8000. `backend.seed` loads 5 synthetic dev cases (`--limit
 `--reset` deletes all cases first). After pulling a new version, seed again with `--reset`: stored
 cases keep the texts of the version that checked them.
 
-A case shows "समाधान हुआ" only after the citizen says हाँ on every demand; until then it shows
-"जवाब मिला" (see `docs/DECISIONS.md`, Case status).
+### Command-line checker (Phase 1)
 
-The screens follow one path of 5 steps: 1 शिकायत (paste the complaint) · 2 रिपोर्ट (paste the report
-or read it from a photo) · 3 माँगें (one demand per screen: the report's words and your answer) ·
-4 नतीजा · 5 फ़ीडबैक (copy it and paste it on the portal yourself). The design and its open
-questions are in `docs/DECISIONS.md` (UI redesign); the look is in `DESIGN.md`.
+```powershell
+.\.venv\Scripts\python.exe -m backend.cli --case data/cases/dev/dev_001.json --gold-demands
+```
 
-To hear a part of a screen: tap it (it gets an ink frame and a "चुना" tab), then press सुनें in the
-bar at the top. With nothing chosen, सुनें says how to choose and names the parts of the page.
-The voice is the Piper Hindi voice when it is set up (next section), else the device's own Hindi
-voice.
+Or with your own synthetic text files: `--complaint-file complaint.txt --report-file report.txt`.
+
+---
 
 ## Hindi voice (Piper, optional)
 
@@ -86,12 +298,16 @@ service. It sounds smoother than most device voices. Without it the app uses the
 voice, as before. Why the server and not the browser: see `docs/DECISIONS.md` (Light theme,
 feature sections and the Piper voice).
 
+### Downloads and licences
+
 You need two downloads. Read the licences first:
 
 | What | Where from | Size | Licence |
 |---|---|---|---|
 | `piper-tts` 1.9.3 (engine) | PyPI | 34.8 MB (Windows wheel) | GPL-3.0-or-later |
 | `hi_IN-priyamvada-medium.onnx` and `hi_IN-priyamvada-medium.onnx.json` (voice) | huggingface.co/rhasspy/piper-voices, folder `hi/hi_IN/priyamvada/medium` | 63.5 MB and 4.97 kB | CC BY-NC-SA 4.0: non-commercial use only, credit the maker, share changes under the same licence (see Credits below) |
+
+### Install steps
 
 1. Install the engine into the project's venv:
 
@@ -116,6 +332,8 @@ You need two downloads. Read the licences first:
    keeps using the device voice. `GET /api/tts` now says `"available": true` and names the
    voice, and Home's "ऐप के बारे में" shows the voice's credit.
 
+### Test results and voice choice
+
 Checked on 2026-12-29 on the development laptop: the voice loads in about 1.3 s; a 6.7 s
 sentence is made in about 1.4 s; on Home, सुनें fetched three parts from `/api/tts` and played
 them to the end. The team still has to listen and judge the sound: `models\piper\sample-priyamvada.wav`
@@ -127,14 +345,16 @@ anywhere and set `PIPER_VOICE` in `.env` to the full path of the `.onnx` file. T
 `pratham` (63.5 MB, CC BY-NC-SA 4.0) and `rohan` (63.2 MB, IIT Madras IndicTTS data under IIT
 Madras's own licence, which could not be read: check it before using rohan).
 
-Credits (the licence asks for them; the app also shows the credit in "ऐप के बारे में" on Home):
+### Credits
+
+The licence asks for them; the app also shows the credit in "ऐप के बारे में" on Home:
 
 > Hindi voice "priyamvada" (`hi_IN-priyamvada-medium`) for Piper, trained by PravalX
 > (github.com/PravalX), from huggingface.co/rhasspy/piper-voices. Licence: CC BY-NC-SA 4.0
 > (creativecommons.org/licenses/by-nc-sa/4.0/). Used unchanged. The voice's card does not say
 > where its recordings came from.
 
-What to know:
+### What to know
 
 - The text that is read aloud goes to this app's own server, never to an online service. The
   server keeps the last 48 clips in memory only, and writes nothing to disk.
@@ -144,32 +364,32 @@ What to know:
 - Piper's engine is GPL-3.0-or-later. Installing it locally for this prototype is fine; check the
   GPL before you ship it inside something you hand to others.
 
-Command-line checker (Phase 1):
-
-```powershell
-.\.venv\Scripts\python.exe -m backend.cli --case data/cases/dev/dev_001.json --gold-demands
-```
-
-Or with your own synthetic text files: `--complaint-file complaint.txt --report-file report.txt`.
+---
 
 ## Deploy (Render)
 
-Live: https://bharatsathi-43kd.onrender.com
+**Live:** https://bharatsathi-43kd.onrender.com
 
 `render.yaml` describes one free Render web service (512 MB RAM) that runs the API and serves the
 frontend from the same address. In Render: **New > Blueprint**, pick this GitHub repository, apply.
 The build installs `piper-tts` and downloads the priyamvada voice; without `ANTHROPIC_API_KEY` the
 offline checker is used (set the key in Render's dashboard only, never in a file).
 
-Memory, measured on Render's free plan on 2026-12-30 (offline checker, the voice loaded, parts of
+### Memory
+
+Measured on Render's free plan on 2026-12-30 (offline checker, the voice loaded, parts of
 4 to 20 words read aloud): about 197 MB steady, 312 MB at the highest moment, under the 512 MB limit.
 The free plan has no memory graph: `TTS_LOG_MEMORY=1` (set in `render.yaml`) prints a
 `tts memory:` line after each spoken part in the **Logs** tab (`VmRSS` now, `VmHWM` the highest so far).
-Three things keep it there; without them the first deploy ran out of memory:
-`PIPER_THREADS=1` and `MALLOC_ARENA_MAX=2` in `render.yaml`, and `malloc_trim(0)` after each spoken
-part (`backend/tts.py`, Linux only).
 
-On the free plan:
+Three things keep it there; without them the first deploy ran out of memory:
+
+- `PIPER_THREADS=1` in `render.yaml`
+- `MALLOC_ARENA_MAX=2` in `render.yaml`
+- `malloc_trim(0)` after each spoken part (`backend/tts.py`, Linux only)
+
+### Free plan limits
+
 - **Cases are lost** on every restart or new deploy: SQLite sits on the service's temporary disk.
   Fine for a demo; keeping cases needs a paid disk or a hosted database (`DATABASE_URL`).
 - The service sleeps after 15 minutes without visits; the first visit then takes about a minute.
@@ -180,6 +400,7 @@ On the free plan:
 ### Audio made ahead (any host)
 
 Two things keep the read-aloud from pausing on a slow server:
+
 - **Fixed lines** (85 lines that are the same on every case: titles, the home tour, questions,
   hints) are made once at build time: `python -m backend.tts_premake` (in `render.yaml` and the
   Oracle script) reads `data/speech/fixed-lines.txt` and writes `models/piper/premade/`. After
@@ -188,6 +409,16 @@ Two things keep the read-aloud from pausing on a slow server:
 - **The screen now open**: the browser sends its parts to `/api/tts/prepare` a moment after the
   screen opens (the chosen block first), and the server makes them in the background. A real
   सुनें request always goes first. Made parts are kept on disk (`models/piper/cache/`, at most 100 MB).
+
+```mermaid
+flowchart LR
+    B["Build time"] -- "backend.tts_premake" --> PM[("models/piper/premade/")]
+    SC["Screen opens"] -- "/api/tts/prepare" --> BG["Background synthesis"]
+    BG --> CA[("models/piper/cache/")]
+    SU["सुनें pressed"] --> SV["Server returns audio"]
+    PM --> SV
+    CA --> SV
+```
 
 Measured on Render's free plan on 2026-12-30 (8 parts, played in real time):
 
@@ -202,6 +433,8 @@ Case text pressed at once still pauses on 0.1 CPU: the server needs about 0.3 s 
 second of speech, and making it ahead only helps when the screen was open long enough. A host with
 a full CPU core (Oracle below) makes speech faster than it plays. Memory with this change on
 Render: about 191 MB steady, 325 MB at the highest moment.
+
+---
 
 ## Deploy (Oracle Cloud, Always Free)
 
@@ -226,15 +459,19 @@ not charged. You look after the server yourself (updates, restarts).
    ssh ubuntu@<IP> "mkdir -p bharatsathi && tar xzf bharatsathi.tar.gz -C bharatsathi && bash bharatsathi/deploy/oracle/setup.sh <IP-with-dashes>.sslip.io"
    ```
 
-   `deploy/oracle/setup.sh` installs the app, piper-tts, the voice and its fixed lines, a systemd
-   service and Caddy. sslip.io is a free name that points at the IP (`129-154-1-2.sslip.io` is
-   129.154.1.2), so Caddy can get an HTTPS certificate. Without a name the app is on `http://<IP>`.
-   To update later, repeat step 4: the database (`bharatsathi.db`) stays. For the Claude checker, put
-   `ANTHROPIC_API_KEY=...` in `bharatsathi/.env` on the server, then `sudo systemctl restart bharatsathi`.
+`deploy/oracle/setup.sh` installs the app, piper-tts, the voice and its fixed lines, a systemd
+service and Caddy. sslip.io is a free name that points at the IP (`129-154-1-2.sslip.io` is
+129.154.1.2), so Caddy can get an HTTPS certificate. Without a name the app is on `http://<IP>`.
+To update later, repeat step 4: the database (`bharatsathi.db`) stays. For the Claude checker, put
+`ANTHROPIC_API_KEY=...` in `bharatsathi/.env` on the server, then `sudo systemctl restart bharatsathi`.
 
 Oracle may take back an Always Free instance that stays idle for 7 days.
 
+---
+
 ## Tests and evaluation
+
+### Run tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -266,7 +503,7 @@ The 2026-12-28 offline fixes (below) changed no dev number. On `test`, run once 
 demand became right in gold mode (test_007 #2: Unverified -> Deflected, as in gold) and one wrong
 label changed to another wrong one in full mode (test_003 #1). Nothing was tuned on these results.
 
-How to read this:
+### How to read these numbers
 
 - The offline keyword rules were tuned on `dev`, so the dev score is optimistic. The held-out
   `test` score is the honest one, and it **misses the 85% target**.
@@ -285,6 +522,9 @@ How to read this:
 - Typical offline mistakes on `test`: an information demand answered with a fact that contains
   a word like "लंबित" or "जाएगा" is read as a promise; "प्रेषित" (sent) is read as a transfer.
   (A count given for a list is no longer read as Addressed: see `docs/DECISIONS.md`, Evaluation.)
+
+### Extra probes and fresh set
+
 - A second synthetic probe (15 new cases, 31 demands, written outside the repo, not part of any
   score above) found 5 of 23 evasive demands shown Addressed. The offline fixes of 2026-12-28 were
   written against this probe. Afterwards it shows 0/23 (95% bound 12%: not proven) and strict
@@ -300,12 +540,17 @@ How to read this:
   reason), and the future spelling "जायेगा" (common in UP reports), which the offline promise list
   did not know. Afterwards: 33/50, still 0/32. Those cases are no longer held out. An honest
   measure still needs a fresh held-out set written by people who have not read the rules.
+
+### Claude provider status
+
 - **The Claude provider has not been run on these cases yet** (no key on the build machine).
   Its numbers are the next thing to measure: run the commands above with
   `--provider anthropic` after `ant auth login` (or with a key).
 - **For Claude, `test` is no longer a clean held-out set**: it was read while the prompt was
   written (see `docs/DECISIONS.md`, Evaluation). Final Claude numbers need a fresh set written
   by people who have not read the prompt.
+
+---
 
 ## Adding test cases
 
@@ -320,54 +565,98 @@ The format is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules:
   paraphrases, long run-on sentences, denials ("कोई कमी नहीं पाई गई"), mixed replies,
   OCR-style line breaks.
 
+---
+
 ## Known limitations
+
+### General
 
 - Reading a report from a photo needs Claude (offline mode returns a Hindi "needs a key" message).
 - The Claude path is tested only with a fake client, never live.
 - The offline baseline misses the accuracy target on held-out data (see above).
-- The offline rules know only the Hindi verb forms in the `backend/hindi_*.py` files and the word
-  lists in `backend/providers/offline*.py`. Known gaps: a paper step (आगणन, निविदा, शिलान्यास,
-  अनुमोदन) or "आवेदन पर विचार कर लिया गया" can be read as work done; "सम्पन्न हुआ", "बना दिया गया"
-  and some करवा- forms are missed; a verbless abbreviation line ("स्वीकृत.") or a full stop with no
-  space after it can join two sentences; a state word anywhere in the sentence ("गलत", "उपलब्ध")
-  answers a status question even when it is about something else, unless it is only the topic
-  ("भुगतान के संबंध में", "दर्ज होने की स्थिति"); a list question is answered by any list of 3 short
-  items, even one about something else (a list of the officers who checked); a number question by
-  any number that is not a date or a reference number (पत्रांक, प्रकरण संख्या ...); a two-item list
-  ("A तथा B") is not read as a list; a reason given with "होने से" is missed; a plain "नहीं है"
-  answer to a yes/no question is read as no answer; a conditional promise ("... के बाद कर दिया
-  जायेगा", "नियमानुसार") is often read as Deflected; a future verb not in `hindi_core.FUTURE_VERBS`
-  ("लगेगा", "करवाएगा") is read as no action (Deflected). Negated futures (`offline_promises.py`)
-  still miss some forms: a refusal said with "मना" / "इनकार" and a negated state ("कोई हैंडपंप
-  स्थापित नहीं है") are read as work claims (Unverified); a denied promise ("ऐसा कोई निर्णय नहीं लिया
-  गया है"), an unsure one ("करेगा या नहीं, स्पष्ट नहीं") and an elliptical refusal ("मरम्मत होगी, नया
-  हैंडपंप नहीं") are read as promises; a refusal with a condition ("जब तक ... न हो जाए", "बिना ...
-  के") is read as a conditional promise; when a sentence both promises and refuses, the clause that
-  names more of the demand's words decides, and a pronoun ("उसे बदला नहीं जाएगा") names too few; a
-  refusal that answers a yes/no question ("क्या मरम्मत होगी"), a stop demand met by a plain negated
-  verb ("पेड़ नहीं काटे जाएंगे" for "कटाई रोकी जाए") and a refusal that promises other work in its
-  place ("मरम्मत नहीं ... अपितु नई पुलिया") are read as Deflected. A synonym the lists lack ("कब्जा" /
-  "अतिक्रमण") gives a false "not mentioned"; a demand made only of place words and a verb
-  ("सामुदायिक केंद्र बनवाया जाए") finds no report sentence. (Orders to do work, "निर्देशित /
-  आदेशित / निर्देश दिए", are no longer read as work done.) All of these only change the check's
-  label: the case status still waits for the citizen's हाँ.
+
+### Offline rules
+
+The offline rules know only the Hindi verb forms in the `backend/hindi_*.py` files and the word
+lists in `backend/providers/offline*.py`. All of these only change the check's label: the case
+status still waits for the citizen's हाँ.
+
+<details>
+<summary><b>Known gaps in the offline rules (click to expand)</b></summary>
+
+**Work done and sentence splitting**
+
+- A paper step (आगणन, निविदा, शिलान्यास, अनुमोदन) or "आवेदन पर विचार कर लिया गया" can be read as work done.
+- "सम्पन्न हुआ", "बना दिया गया" and some करवा- forms are missed.
+- A verbless abbreviation line ("स्वीकृत.") or a full stop with no space after it can join two sentences.
+- Orders to do work ("निर्देशित / आदेशित / निर्देश दिए") are no longer read as work done.
+
+**Answers to questions**
+
+- A state word anywhere in the sentence ("गलत", "उपलब्ध") answers a status question even when it is
+  about something else, unless it is only the topic ("भुगतान के संबंध में", "दर्ज होने की स्थिति").
+- A list question is answered by any list of 3 short items, even one about something else (a list of
+  the officers who checked).
+- A number question is answered by any number that is not a date or a reference number (पत्रांक,
+  प्रकरण संख्या ...).
+- A two-item list ("A तथा B") is not read as a list.
+- A reason given with "होने से" is missed.
+- A plain "नहीं है" answer to a yes/no question is read as no answer.
+
+**Promises**
+
+- A conditional promise ("... के बाद कर दिया जायेगा", "नियमानुसार") is often read as Deflected.
+- A future verb not in `hindi_core.FUTURE_VERBS` ("लगेगा", "करवाएगा") is read as no action (Deflected).
+
+**Negated futures (`offline_promises.py`) still miss some forms**
+
+- A refusal said with "मना" / "इनकार" and a negated state ("कोई हैंडपंप स्थापित नहीं है") are read as
+  work claims (Unverified).
+- A denied promise ("ऐसा कोई निर्णय नहीं लिया गया है"), an unsure one ("करेगा या नहीं, स्पष्ट नहीं") and
+  an elliptical refusal ("मरम्मत होगी, नया हैंडपंप नहीं") are read as promises.
+- A refusal with a condition ("जब तक ... न हो जाए", "बिना ... के") is read as a conditional promise.
+- When a sentence both promises and refuses, the clause that names more of the demand's words decides,
+  and a pronoun ("उसे बदला नहीं जाएगा") names too few.
+- A refusal that answers a yes/no question ("क्या मरम्मत होगी"), a stop demand met by a plain negated
+  verb ("पेड़ नहीं काटे जाएंगे" for "कटाई रोकी जाए") and a refusal that promises other work in its place
+  ("मरम्मत नहीं ... अपितु नई पुलिया") are read as Deflected.
+
+**Matching**
+
+- A synonym the lists lack ("कब्जा" / "अतिक्रमण") gives a false "not mentioned".
+- A demand made only of place words and a verb ("सामुदायिक केंद्र बनवाया जाए") finds no report sentence.
+
+</details>
+
+### Safety keyword list
+
 - `rules.says_solved` is a keyword list: a 'solved' wording it does not know can still reach the
   explanation text. Examples: "दिक्कत खत्म हो गई", "निदान कर दिया गया", "निराकृत", "हल निकाल लिया
   गया", more than 25 characters between "समाधान" and the verb, or a short "नहीं" after a comma
   ("हल हो गई, कोई कमी नहीं"). The chip and the case status never say "समाधान हुआ" before the
   citizen's हाँ, whatever the explanation says.
+
+### Data and storage
+
 - If a new report replaces a case's demands while the citizen saves their FIRST answers in another
   tab, those answers are lost (SQLite does not enforce the foreign key). Rare; see
   `docs/DECISIONS.md`.
-- The new screens have not been tested with real target users yet, so nobody can claim they are
-  easier to use. The test plan is on the design canvas and in `docs/DECISIONS.md` (UI redesign).
+- No database migrations: after changing `backend/db.py`, delete `bharatsathi.db` and seed again.
 - The half-nasal spelling variant is not normalised: a quote spelled "संबंधित" does not match
   a report that writes "सम्बन्धित" (one known xfail test in `tests/test_core.py`).
+- Some administrative facts inside the synthetic cases (section numbers, scheme rules) were
+  invented for realism and are not verified. Do not quote them as facts.
+
+### UI and audio
+
+- The new screens have not been tested with real target users yet, so nobody can claim they are
+  easier to use. The test plan is on the design canvas and in `docs/DECISIONS.md` (UI redesign).
 - **No person has listened to the Piper voice inside the app yet.** The user picked priyamvada
   from its official sample. On 2026-12-29 the real voice ran in the app (Home's सुनें fetched and
   played three parts) and in a test, but the person checking could not hear it. The test clip is
-  `models\piper\sample-priyamvada.wav` on the development laptop (not in the repo). Its speed was measured only on the development laptop
-  (see "Hindi voice"), not on a slow server.
+  `models\piper\sample-priyamvada.wav` on the development laptop (not in the repo). Its speed was
+  measured only on the development laptop (see [Hindi voice](#hindi-voice-piper-optional)), not on
+  a slow server.
 - Without Piper, Hindi audio uses the device's own Hindi voice. On Windows, add one in Settings >
   Time & language > Speech (Hindi: Kalpana or Hemant), then restart the browser: browsers read
   the voice list only when they start. The app shows a message when none is found. Not yet heard
@@ -375,6 +664,3 @@ The format is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Rules:
 - The 3D sheet on Home uses three.js 0.188.0 (MIT licence, `frontend/vendor/three-0.188.0/LICENSE`).
   It costs about 430 KB on the first Home visit (gzip). On 2G, data saver, reduced motion or without
   WebGL 2 the app shows a still picture instead.
-- No database migrations: after changing `backend/db.py`, delete `bharatsathi.db` and seed again.
-- Some administrative facts inside the synthetic cases (section numbers, scheme rules) were
-  invented for realism and are not verified. Do not quote them as facts.
