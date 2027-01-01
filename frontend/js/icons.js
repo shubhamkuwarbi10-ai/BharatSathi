@@ -29,6 +29,10 @@ const PATHS = {
   sun: ["M12 8l4 4-4 4-4-4zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"],
   frame: ["M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M8 7h8v10H8z"],
   paper: ["M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
+  // Home's side panels (js/screens/home-panels.js): notices, sign-in, speaking instead of typing.
+  bell: ["M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"],
+  lock: [{ rect: [4.5, 10.5, 15, 10] }, "M8 10.5V7a4 4 0 0 1 8 0v3.5"],
+  mic: [{ rect: [9, 3, 6, 11] }, "M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"],
   // The "बाकी" (still to do) mark: an empty square box. The name stays "circle" for the screens.
   circle: [{ rect: [5, 5, 14, 14] }],
 };

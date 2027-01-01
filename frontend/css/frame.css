@@ -11,8 +11,15 @@
 }
 .topbar-btn:hover { text-decoration: underline; text-decoration-color: var(--saffron); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .topbar :focus-visible { outline-offset: -3px; } /* drawn inside the 56px band */
-#nav-back { justify-self: start; }
-#nav-home { justify-self: end; grid-column: 3; }
+.topbar-left { justify-self: start; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-dock:empty { display: none; }
+/* Home stands out at the right end (the user's sketch of 2027-01-01: "a different colour which
+   also pops out"): a saffron key with ink words. Ink on saffron 5.2:1, on the hover tint 7.7:1. */
+#nav-home {
+  justify-self: end; grid-column: 3; padding: 0 16px;
+  background: var(--saffron); color: var(--ink); box-shadow: 0 2px 0 var(--saffron-deep);
+}
+#nav-home:hover { background: #F2A55C; text-decoration: none; }
 /* The name in ink with a small saffron square before it: the one touch of the brand colour here. */
 .topbar-name { grid-column: 2; display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 1.15rem; font-weight: 800; }
 .topbar-name::before { content: ""; width: 12px; height: 12px; background: var(--saffron); }

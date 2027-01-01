@@ -41,3 +41,6 @@ desktop.ini
 
 # The 2-minute video (brag-output/): only the finished files are kept; frames, screenshots and audio work stay local.
 brag-output/work/
+
+# CodeGraph index (local, rebuilt by `codegraph init`).
+.codegraph/

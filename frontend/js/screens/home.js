@@ -10,6 +10,8 @@
  * The hero is drawn at once (no waiting for the server), so the main button is on screen
  * immediately; the case lists fill in when GET /api/cases answers.
  * No step bar and no trust band here: the notice at the top says the same thing, bigger.
+ * Beside it on a wide screen: notices on the left, sign-in and speaking on the right
+ * (js/screens/home-panels.js).
  */
 import { api, getHealth, TIMEOUT } from "../api.js";
 import { countDemands, el, formatDate, msgBox, notice, setMsgSoon } from "../dom.js";
@@ -24,6 +26,7 @@ import {
 import { clearCreated, takeSavedNotice } from "../store.js";
 import { AI_LINE, CHECKED_BY, STATUS } from "../text.js";
 import { statement, tourStory } from "./home-tour.js";
+import { accessPanel, noticesPanel } from "./home-panels.js";
 
 const NOTICE = "यह सरकारी ऐप नहीं है। यह सरकारी पोर्टल या विभाग को कुछ नहीं भेजता, और नई शिकायत दर्ज नहीं करता।";
 const TITLE = "सरकारी जवाब, आसान भाषा में";
@@ -46,7 +49,7 @@ const UNKNOWN = "पता नहीं";
 const known = (map, key) => Object.prototype.hasOwnProperty.call(map, key);
 
 export function render(ctx) {
-  setFrame({ back: null, trust: false, wide: true });
+  setFrame({ back: null, trust: false, wide: true, panels: true });
   // Set by Step 2's "मामला सहेजें" and read ONCE: a reload or a later visit does not show it again.
   const savedId = takeSavedNotice();
 
@@ -95,6 +98,9 @@ export function render(ctx) {
     tour,
     demoSection,
     sayFold("ऐप के बारे में", "ऐप के बारे में", checkLine, photoLine, voiceLine, el("p", {}, DEMO_NOTE)),
+    // Last in the page's order (read after the page); beside it on a wide screen (css/panels.css).
+    noticesPanel(),
+    accessPanel(),
   );
   // Filled in a moment after it is on the page, so screen readers announce it (role="status").
   if (savedBox) setMsgSoon(savedBox, SAVED, "ok");

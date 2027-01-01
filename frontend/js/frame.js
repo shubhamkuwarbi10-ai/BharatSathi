@@ -20,12 +20,32 @@ const APP_NAME = "भारतसाथी";
 // back: the href of "← पीछे" (null hides it, as on Home). trust: false hides the trust band, which
 // Home shows as a bigger notice card instead. wide: Home's wider page (text and picture side by
 // side on a desktop); every step screen keeps the narrow reading column.
-export function setFrame({ back = null, trust = true, wide = false } = {}) {
+// panels: Home's side panels beside the page on a wide screen (css/panels.css).
+export function setFrame({ back = null, trust = true, wide = false, panels = false } = {}) {
   const backLink = document.getElementById("nav-back");
   backLink.hidden = !back;
   if (back) backLink.setAttribute("href", back);
   document.getElementById("trust").hidden = !trust;
   app().classList.toggle("app--wide", wide);
+  app().classList.toggle("app--panels", panels);
+}
+
+// On a wide screen (1200px or more: the website layout, the user's sketch of 2027-01-01) the listen
+// dock sits in the top bar, left of the name; on a narrower one it stays pinned above each screen.
+const WIDE = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(min-width: 1200px)") : null;
+function placeDock(dock) {
+  const slot = document.getElementById("nav-dock");
+  if (!dock || !slot || !WIDE || !WIDE.matches) return dock;
+  slot.replaceChildren(dock);
+  return null;
+}
+if (WIDE) {
+  WIDE.addEventListener("change", () => {
+    const dock = listenDock();
+    if (!dock) return;
+    if (WIDE.matches) document.getElementById("nav-dock").replaceChildren(dock);
+    else app().prepend(dock);
+  });
 }
 
 // Replace the screen, scroll to the top and move focus to the heading (or to an element marked
@@ -35,7 +55,7 @@ export function setFrame({ back = null, trust = true, wide = false } = {}) {
 // The listen dock goes first on every screen; a new screen starts with nothing chosen and no voice.
 export function showScreen(...nodes) {
   resetListening();
-  app().replaceChildren(...[listenDock(), ...nodes.flat(Infinity)].filter(Boolean));
+  app().replaceChildren(...[placeDock(listenDock()), ...nodes.flat(Infinity)].filter(Boolean));
   // Every real screen ends with the page-end mark; a loading screen (no heading) does not.
   if (app().querySelector("h2")) app().append(pageEnd());
   // A new screen starts at the top at once: smooth scrolling (base.css) is for jumps inside a page.
