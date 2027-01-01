@@ -16,6 +16,7 @@
  * render(ctx); ctx.isCurrent() is false once the citizen has left that screen, so a slow server
  * reply can never draw over a newer screen. The API contract is in docs/ARCHITECTURE.md.
  */
+import { applyStatic, tr } from "./lang.js";
 import { getHealth } from "./api.js";
 import { stop as stopSpeaking } from "./speech.js";
 import { errorScreen } from "./frame.js";
@@ -70,7 +71,7 @@ function route() {
     ctx.edit = Boolean(ctx.edit);
     return screen.render(ctx);
   }
-  errorScreen("यह पेज नहीं मिला।");
+  errorScreen(tr("यह पेज नहीं मिला।", "This page was not found."));
 }
 
 // The trust fold says plainly when the text goes to an AI service (Claude mode only).
@@ -82,8 +83,10 @@ async function showAiLine() {
 // The oldest browser this runs on is set by Element.replaceChildren (Chrome 86, Safari 14). An older
 // one would stay on "लोड हो रहा है…" for ever, so it gets a plain message instead.
 if (!("replaceChildren" in Element.prototype)) {
-  document.getElementById("app").textContent = "यह ब्राउज़र बहुत पुराना है। फोन का ब्राउज़र (जैसे Chrome) अपडेट करें, फिर यह पेज दोबारा खोलें।";
+  document.getElementById("app").textContent = tr("यह ब्राउज़र बहुत पुराना है। फोन का ब्राउज़र (जैसे Chrome) अपडेट करें, फिर यह पेज दोबारा खोलें।",
+    "This browser is too old. Update the phone's browser (such as Chrome), then open this page again.");
 } else {
+  applyStatic();
   document.getElementById("status").addEventListener("click", (event) => { event.currentTarget.textContent = ""; });
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", stopSpeaking);

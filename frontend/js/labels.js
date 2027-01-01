@@ -9,6 +9,7 @@ import {
   ADDRESSED_UNCONFIRMED_HI, ANSWERS, ASK_YOU, DISPUTED_INFO_HI, LABELS, NOT_FOUND_ANSWERED_TEXT,
   NOT_FOUND_TEXT, NOT_MENTIONED_TEXT, STATUS, UNCLEAR_ANSWERED_TEXT, UNCLEAR_TEXT,
 } from "./text.js";
+import { tr } from "./lang.js";
 
 // "information" or "action"; anything unexpected counts as action (the stricter wording).
 export function typeOf(d) {
@@ -135,10 +136,10 @@ export function verifiedQuote(d) {
 // then every case with a report just opens its demand list ("खोलें").
 export function resumeFor(item) {
   const id = item.id;
-  if (item.status === "pending") return { step: 2, label: "रिपोर्ट जोड़ें", href: `#/case/${id}/report` };
+  if (item.status === "pending") return { step: 2, label: tr("रिपोर्ट जोड़ें", "Add report"), href: `#/case/${id}/report` };
   const known = typeof item.answered_count === "number" && typeof item.has_draft === "boolean";
-  if (!known || !item.demand_count) return { step: 3, label: "खोलें", href: `#/case/${id}` };
-  if (item.answered_count < item.demand_count) return { step: 3, label: "माँगों पर बताएं", href: `#/case/${id}` };
-  if (!item.has_draft) return { step: 4, label: "फ़ीडबैक बनाएं", href: `#/case/${id}/result` };
-  return { step: 5, label: "फ़ीडबैक देखें", href: `#/case/${id}/feedback` };
+  if (!known || !item.demand_count) return { step: 3, label: tr("खोलें", "Open"), href: `#/case/${id}` };
+  if (item.answered_count < item.demand_count) return { step: 3, label: tr("माँगों पर बताएं", "Answer the demands"), href: `#/case/${id}` };
+  if (!item.has_draft) return { step: 4, label: tr("फ़ीडबैक बनाएं", "Make feedback"), href: `#/case/${id}/result` };
+  return { step: 5, label: tr("फ़ीडबैक देखें", "See feedback"), href: `#/case/${id}/feedback` };
 }

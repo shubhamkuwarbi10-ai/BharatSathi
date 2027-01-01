@@ -1,7 +1,10 @@
 <!doctype html>
-<html lang="hi">
+<!-- translate="no", the notranslate class and the google meta stop the browser's own "Translate this
+     page?" offer: the हिंदी / English switch in the top bar changes the language (js/lang.js). -->
+<html lang="hi" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <!-- The phone's own address bar takes the white of the top bar (css/base.css --paper). -->
@@ -38,43 +41,39 @@
       <!-- Left: back, and on a wide screen the listen dock (js/frame.js moves it here from the page). -->
       <div class="topbar-left">
         <a id="nav-back" class="topbar-btn" href="#/" hidden>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 12H5M11 5l-7 7 7 7"/></svg><span>पीछे</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M19 12H5M11 5l-7 7 7 7"/></svg><span data-en="Back">पीछे</span>
         </a>
         <div id="nav-dock" class="topbar-dock"></div>
       </div>
-      <span class="topbar-name">भारतसाथी</span>
+      <span class="topbar-name" data-en="BharatSathi">भारतसाथी</span>
+      <!-- Right: the language switch (js/lang.js) and home. -->
+      <div class="topbar-right">
+      <button id="nav-lang" class="topbar-btn topbar-lang" type="button">English</button>
       <a id="nav-home" class="topbar-btn" href="#/">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span>होम</span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg><span data-en="Home">होम</span>
       </a>
+      </div>
     </div>
   </header>
 
-  <!-- Trust line on every screen except Home (Home shows it as a bigger card). Scoped to the
-       portal and the department: in Claude mode the text does go to an AI service, and the fold
-       says so (js/app.js shows #trust-ai). -->
-  <details id="trust" class="trust" hidden>
-    <summary class="wrap">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17"/><path d="M12 11v6M12 7.5v.5"/></svg>
-      <span>सरकारी ऐप नहीं · सरकारी पोर्टल या विभाग को कुछ नहीं भेजता</span>
-    </summary>
-    <div class="wrap trust-more">
-      <p>यह सरकारी ऐप नहीं है और किसी पोर्टल पर कुछ नहीं भेजता। यह नई शिकायत दर्ज नहीं करता। उदाहरण के मामले काल्पनिक हैं।</p>
-      <p id="trust-ai" hidden>जाँच के लिए पाठ AI सेवा (Claude) को जाता है।</p>
-    </div>
-  </details>
+  <!-- On every screen except Home (frame.js hides #trust there; Home has its own card): where the
+       text goes, shown only in Claude mode, when the check sends it to an AI service (js/app.js shows
+       #trust-ai). The "not a government app" strip and footer line were removed (the user's ask of
+       2027-01-01). -->
+  <div id="trust" hidden>
+    <p id="trust-ai" class="trust" hidden>
+      <span class="wrap" data-en="For the check, the text goes to an AI service (Claude).">जाँच के लिए पाठ AI सेवा (Claude) को जाता है।</span>
+    </p>
+  </div>
 
   <!-- js/app.js draws one screen inside <main>. -->
   <main id="app" class="wrap">
-    <p class="loading">लोड हो रहा है…</p>
-    <noscript><p class="msg msg-error">यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें।</p></noscript>
+    <p class="loading">लोड हो रहा है… · Loading…</p>
+    <noscript><p class="msg msg-error">यह ऐप चलाने के लिए ब्राउज़र में JavaScript चालू करें। · Turn on JavaScript in the browser to use this app.</p></noscript>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <!-- Kept word for word as a backup; it is no longer the only place this is said. -->
-      <p>यह सरकारी ऐप नहीं है और किसी पोर्टल पर कुछ नहीं भेजता। उदाहरण के मामले काल्पनिक हैं।</p>
-    </div>
-  </footer>
+  <!-- Room at the end of the page, so the pinned buttons at the bottom never cover the last lines. -->
+  <footer class="site-footer" aria-hidden="true"></footer>
 
   <!-- Short messages such as "no Hindi voice". aria-live makes screen readers read them out. -->
   <div id="status" class="toast" role="status" aria-live="polite"></div>

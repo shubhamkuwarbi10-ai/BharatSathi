@@ -91,7 +91,7 @@ It must never state something that neither the report nor the citizen said.
 ## Safety details
 
 - Complaint, report and notes go into the prompts as data: `<` and `>` (and look-alikes) are replaced by ‹ ›, so the text cannot close a block.
-- Every message the citizen can see is Hindi; operator hints (wrong model name, missing key) go to the server log.
+- Every message the citizen can see is Hindi by default, or English when the citizen picks it (below); operator hints (wrong model name, missing key) go to the server log.
 - `tests/test_no_test_leak.py` fails if a 4-word phrase, an English 5-word phrase or a date that occurs only in `test` appears in the prompts, the rules or the tests.
 
 ## UI redesign (built 2026-12-28 from the approved design canvas "BharatSathi UI skeleton")
@@ -302,6 +302,17 @@ Known, not fixed: cases are lost on every Render restart (temporary disk), and e
 | **Oracle Always Free as a second host** (`deploy/oracle/setup.sh`: Ubuntu 24.04, systemd, Caddy, sslip.io name for HTTPS). | 2 dedicated Arm cores and 12 GB, no monthly fee, cases kept on disk. piper-tts 1.9.3 and onnxruntime 1.32 publish Linux Arm (aarch64) wheels. Costs: a card for identity, a server the team looks after, possible reclaim after 7 idle days. Railway was dropped: the user was asked for $5 a month up front. |
 
 Known: the Oracle script is checked only for syntax here; it has not run on an Oracle server yet.
+
+## English switch (2027-01-01; the user: "All the information on the website should be also available in english also with a toggle")
+
+| Change | Why |
+|---|---|
+| **The citizen can pick English with a हिंदी / English switch on the page.** Hindi stays the default. The browser's language setting is never read. | The user did not want people to change the language through browser settings. |
+| **Fixed app text and API messages follow the switch.** In English the page sends `X-Lang: en` with every request; the server then answers its fixed messages (every `detail`, the 400 to 503 errors and the Hindi 422) in English, from one table in `backend/messages_en.py` keyed by the Hindi constants. Any other value, or none, gives the Hindi as before. `tests/test_messages_en.py` fails if a Hindi message has no English. | One table and the error handlers in `main.py`: no route changes, and the Hindi tests keep passing. |
+| **The check's own fixed sentences follow the switch too.** The explanation, next step and rule note are, in the offline check and after every rule, one of the fixed sentences in `rules.py`, `providers/offline.py` and `checker.py`; `messages_en.case_table()` gives each its English on read (the stored case is not changed). The example cases carry a `title_en` in `data/cases/dev/`. | The user asked why the example cases' text stayed Hindi in English mode. These are the app's words, not the citizen's. |
+| **What the citizen, the office or the AI wrote stays as written:** the complaint, the demands taken from it, the report and its quotes, the AI's own per-case sentences (Claude mode) and the feedback draft. | No translation model runs here, and an online one would send the case to another company. The quote must stay word for word. The draft goes to a Hindi office. |
+| **English mode speaks with the device's English voice.** | Piper's voice is Hindi only. |
+| **The "not a government app" notice was removed** from Home's top card, the notice board, the strip on the step screens and the footer. Only the Claude-mode line ("the text goes to an AI service") stays, on Home and on the step screens. | The user asked for it. The app still never sends anything to a portal or department; the README says so. |
 
 ## Stack
 

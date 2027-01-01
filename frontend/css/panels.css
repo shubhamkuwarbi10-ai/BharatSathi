@@ -4,87 +4,108 @@
    panels come after the page. Tokens from base.css; square corners as everywhere. */
 
 /* ---------- the panels, in any width ---------- */
-.side { display: flex; flex-direction: column; gap: 14px; }
-.side-band { background: var(--ink); color: var(--paper); padding: 14px 16px 16px; }
+/* Smaller and sleeker than the page (the user's ask of 2027-01-01): a lighter system font for the
+   Latin letters (Segoe UI on Windows, the system font elsewhere; Devanagari falls back to Nirmala UI
+   or Noto), smaller sizes and weights 600-700 instead of 800. No web font: the page works offline.
+   Keys and fields stay at least 44px high. */
+.side {
+  display: flex; flex-direction: column; gap: 12px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+  font-size: 0.875rem; line-height: 1.45;
+}
+.side-band { background: var(--ink); color: var(--paper); padding: 12px 14px; }
 .side-kicker {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 4px;
-  font-size: 0.85rem; font-weight: 800; color: #FFD2A6; /* 10.6:1 on ink */
+  display: flex; align-items: center; gap: 6px; margin: 0 0 2px;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; color: #FFD2A6; /* 10.6:1 on ink */
 }
 .side-kicker .icon { width: 1.1em; height: 1.1em; }
-.side-title { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.2; color: var(--paper); }
-.side-body { display: flex; flex-direction: column; gap: 12px; }
+.side-title { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--paper); }
+.side-body { display: flex; flex-direction: column; gap: 10px; }
 .side-body > .badge-demo { align-self: flex-start; }
-.side-note { margin: 0; font-size: 0.85rem; color: var(--ink-2); }
+.side-note { margin: 0; font-size: 0.75rem; color: var(--ink-2); }
 
 .side--left { background: var(--paper); border: 1px solid var(--edge); box-shadow: var(--shadow); }
-.side--left .side-body { padding: 0 12px 14px; }
+.side--left .side-body { padding: 0 10px 12px; }
 
 /* Each notice: white paper with a thick rule on the left in its kind's colour, and the kind in
    words too (colour is never the only signal). */
-.notice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.notice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .notice-card {
-  position: relative; padding: 10px 12px 10px 16px;
-  background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--saffron);
+  position: relative; padding: 8px 10px 8px 12px;
+  background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--saffron);
 }
-.notice-card.is-report { border-left-color: var(--blue); }
-.notice-card.is-notice { border-left-color: var(--green); }
+/* Each kind also has its own pale ground and icon, so a report never looks like a notice. */
+.notice-card.is-new { background: var(--saffron-tint); }
+.notice-card.is-report { border-left-color: var(--blue); background: var(--blue-bg); }
+.notice-card.is-notice { border-left-color: var(--green); background: var(--green-bg); }
 .notice-card > p { margin: 0; }
-.notice-card > p + p { margin-top: 4px; }
-.notice-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--ink-2); font-weight: 700; }
-.notice-tag { padding: 1px 6px; background: var(--saffron-tint); color: var(--saffron-ink); }
-.is-report .notice-tag { background: var(--blue-bg); color: var(--blue); }
-.is-notice .notice-tag { background: var(--green-bg); color: var(--green); }
-.notice-title { font-size: 1rem; font-weight: 800; line-height: 1.3; color: var(--ink); }
-.notice-text { font-size: 0.9rem; line-height: 1.45; }
-.notice-source { font-size: 0.8rem; color: var(--ink-2); }
+.notice-card > p + p { margin-top: 3px; }
+.notice-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--ink-2); font-weight: 600; }
+.notice-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; background: var(--saffron-ink); color: var(--paper); }
+.notice-tag .icon { width: 1em; height: 1em; }
+.is-report .notice-tag { background: var(--blue); }
+.is-notice .notice-tag { background: var(--green); }
+.notice-title { font-size: 0.9rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.notice-text { font-size: 0.8rem; line-height: 1.45; }
+.notice-source { font-size: 0.72rem; color: var(--ink-2); }
 
 /* The right panel: three white cards. */
-.side-card { background: var(--paper); border: 1px solid var(--edge); box-shadow: var(--shadow); padding: 14px 16px 16px; }
-.side-card-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 800; }
-.side-card-lead { margin: 4px 0 0; font-size: 0.9rem; color: var(--ink-2); }
+.side-card { background: var(--paper); border: 1px solid var(--edge); box-shadow: var(--shadow); padding: 12px 14px 14px; }
+.side-card-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; font-weight: 700; }
+.side-card-lead { margin: 2px 0 0; font-size: 0.8rem; color: var(--ink-2); }
 
-.signin-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 10px; border: 2px solid var(--ink); }
+.signin-tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 10px 0 8px; border: 1.5px solid var(--ink); }
 .signin-tab {
   min-height: 44px; border: 0; background: var(--paper); color: var(--ink);
-  font: inherit; font-weight: 800; cursor: pointer;
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
 }
+.signin-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.signin-tab .icon { width: 1.1em; height: 1.1em; }
 .signin-tab[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+/* New account: saffron instead of ink, on the card's top edge, its pressed tab and its ground
+   (ink on saffron 5.2:1, as the home key). */
+.side-card--signin { border-top: 5px solid var(--ink); }
+.side-card--signin.is-signup { border-top-color: var(--saffron); background: var(--tint-apricot); }
+.is-signup .signin-tabs { border-color: var(--saffron-deep); }
+.signin-tab--up[aria-pressed="true"] { background: var(--saffron); color: var(--ink); }
+.signin-mode { margin: 0 0 8px; padding-left: 8px; border-left: 3px solid var(--ink); font-size: 0.8rem; font-weight: 600; }
+.is-signup .signin-mode { border-left-color: var(--saffron-deep); }
 .signin-tab:focus-visible { outline: 3px solid var(--saffron-deep); outline-offset: -5px; }
-.signin-form { display: flex; flex-direction: column; gap: 10px; }
-.signin-field label { font-size: 0.9rem; margin-bottom: 4px; }
+.signin-form { display: flex; flex-direction: column; gap: 8px; }
+.signin-field label { font-size: 0.8rem; font-weight: 600; margin-bottom: 3px; }
 .signin-field input {
-  width: 100%; min-height: var(--tap); padding: 8px 10px;
-  border: 2px solid var(--ink-2); border-radius: 0; background: var(--paper); color: var(--ink);
-  font: inherit; font-size: 1rem;
+  width: 100%; min-height: 44px; padding: 6px 10px;
+  border: 1.5px solid var(--ink-2); border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 0.9rem;
 }
 .signin-field input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .captcha {
   display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 8px 10px;
-  border: 2px dashed var(--rule); background: var(--paper-2); font-size: 0.85rem; color: var(--ink-2);
+  border: 1.5px dashed var(--rule); background: var(--paper-2); font-size: 0.75rem; color: var(--ink-2);
 }
-.signin-submit { width: 100%; justify-content: center; }
-.signin-msg { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+.signin-submit { width: 100%; justify-content: center; min-height: 44px; border-width: 1.5px; font-size: 0.95rem; font-weight: 600; }
+.signin-msg { margin: 0; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 .signin-msg:empty { display: none; }
 
 /* The second सुनें key and the speak key: big outline keys, never a second filled button. */
 .side-listen, .side-speak {
-  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
-  min-height: var(--main); border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
-  font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  min-height: 44px; border: 1.5px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
   transition: background-color 150ms var(--ease);
 }
 .side-listen:hover, .side-speak:hover { background: var(--saffron-tint); }
 .side-listen:focus-visible, .side-speak:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.side-listen .icon, .side-speak .icon { width: 1.35em; height: 1.35em; }
+.side-listen .icon, .side-speak .icon { width: 1.2em; height: 1.2em; }
 .side-card--listen { background: var(--saffron-tint); }
-.side-speak { margin-top: 12px; }
+.side-speak { margin-top: 10px; }
 
 /* ---------- the website layout: 1200px and wider ---------- */
 @media (min-width: 1200px) {
   /* The top bar stays in view (it now holds सुनें) and runs the full width: the dock on the left,
      a bigger name in the middle, home at the right end. */
   .topbar { position: sticky; top: 0; z-index: 8; box-shadow: 0 12px 20px -18px rgba(19, 35, 63, 0.45); }
-  .topbar .wrap.topbar-row { max-width: none; min-height: 72px; padding: 0 24px; }
+  .topbar .wrap.topbar-row { max-width: none; min-height: 72px; padding: 0 10px; }
   .topbar-name { font-size: 2rem; gap: 12px; letter-spacing: 0.01em; }
   .topbar-name::before { width: 18px; height: 18px; }
   .topbar .dock {
@@ -96,9 +117,9 @@
   /* Home: notices | page | sign-in and speaking. The panels span every row of the page and stick
      below the top bar while it scrolls; each scrolls on its own if taller than the window. */
   main#app.app--panels {
-    max-width: 1720px; padding: 0 24px 40px;
+    max-width: none; padding: 0 10px 40px; /* the panels close to the window edges (2027-01-01) */
     display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr) minmax(260px, 300px);
-    column-gap: 28px; align-items: start;
+    column-gap: 48px; align-items: start; /* the same wide gap on both sides of the page */
   }
   /* The middle column is about 700px narrower than the window: the big headings, sized by the
      window's width (css/home.css), are scaled down to match. */

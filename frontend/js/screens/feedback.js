@@ -18,15 +18,16 @@ import {
 } from "../store.js";
 import { DRAFT_NOTICE, MAKE_NEW, NEED_ANSWERS, SLOW_TEXT, STALE_DRAFT_TEXT, unsavedChangeText } from "../text.js";
 import { copyText, lastJob } from "./feedback-copy.js";
+import { tr } from "../lang.js";
 
-const TITLE = "विभाग के लिए फ़ीडबैक";
-const COPIED = "कॉपी हो गया। अब इसे सरकारी पोर्टल पर खुद पेस्ट करें।";
-const NOT_COPIED = "अपने-आप कॉपी नहीं हो सका। पाठ चुना हुआ है: उसे दबाकर रखें और 'कॉपी' चुनें।";
-const EMPTY = "बॉक्स खाली है। पहले फ़ीडबैक का पाठ लिखें, फिर कॉपी करें।";
-const NO_DRAFT = "फ़ीडबैक अभी नहीं बना है।";
-const MAKE = "फ़ीडबैक बनाएं";
-const DONE = "हो गया, होम पर जाएं";
-const COPY = "कॉपी करें";
+const TITLE = tr("विभाग के लिए फ़ीडबैक", "Feedback for the department");
+const COPIED = tr("कॉपी हो गया। अब इसे सरकारी पोर्टल पर खुद पेस्ट करें।", "Copied. Now paste it on the government portal yourself.");
+const NOT_COPIED = tr("अपने-आप कॉपी नहीं हो सका। पाठ चुना हुआ है: उसे दबाकर रखें और 'कॉपी' चुनें।", "Could not copy by itself. The text is selected: press and hold it, then choose 'Copy'.");
+const EMPTY = tr("बॉक्स खाली है। पहले फ़ीडबैक का पाठ लिखें, फिर कॉपी करें।", "The box is empty. First write the feedback text, then copy.");
+const NO_DRAFT = tr("फ़ीडबैक अभी नहीं बना है।", "The feedback is not made yet.");
+const MAKE = tr("फ़ीडबैक बनाएं", "Make feedback");
+const DONE = tr("हो गया, होम पर जाएं", "Done, go to Home");
+const COPY = tr("कॉपी करें", "Copy");
 
 export async function render(ctx) {
   const id = ctx.id;
@@ -45,8 +46,8 @@ export async function render(ctx) {
   // either, so it goes to the list as well (no model call on an empty case).
   const demands = c.demands || [];
   const unsaved = firstUnsaved(demands, getAnswers(id)); // the same test as Steps 3 and 4
-  if (!demands.length || demands.some((d) => !d.answer)) oneWay(c, NEED_ANSWERS, "माँगों पर बताएं", `#/case/${id}`);
-  else if (unsaved >= 0) oneWay(c, unsavedChangeText(unsaved + 1), `माँग ${unsaved + 1} खोलें`, `#/case/${id}/demand/${unsaved + 1}/edit`);
+  if (!demands.length || demands.some((d) => !d.answer)) oneWay(c, NEED_ANSWERS, tr("माँगों पर बताएं", "Answer the demands"), `#/case/${id}`);
+  else if (unsaved >= 0) oneWay(c, unsavedChangeText(unsaved + 1), tr(`माँग ${unsaved + 1} खोलें`, `Open demand ${unsaved + 1}`), `#/case/${id}/demand/${unsaved + 1}/edit`);
   else if (c.feedback_draft) showDraft(ctx, c, c.feedback_draft);
   else noDraft(ctx, c);
 }
@@ -57,7 +58,7 @@ function oneWay(c, text, label, href) {
   showScreen(
     stepBar(5),
     screenHead(TITLE, { demo: c.synthetic }),
-    sayable(notice(text, "info"), "ज़रूरी बात", () => [text, pressLine(label)]),
+    sayable(notice(text, "info"), tr("ज़रूरी बात", "Important"), () => [text, pressLine(label)]),
     mainButton({ label, iconEnd: "next", href }),
   );
 }
@@ -71,7 +72,7 @@ function noDraft(ctx, c) {
   const stale = isDraftStale(c.id);
   // Both blocks end with the button's words as they are NOW (an error or a 409 changes them).
   const press = (node) => [shownText(node), pressLine(button.textContent.trim())];
-  const msg = sayable(msgBox(), "संदेश", press);
+  const msg = sayable(msgBox(), tr("संदेश", "Message"), press);
   if (stale) setMsg(msg, STALE_DRAFT_TEXT, "info");
   const button = mainButton({ label: stale ? MAKE_NEW : MAKE, onClick: make });
   async function make() {
@@ -81,7 +82,7 @@ function noDraft(ctx, c) {
   showScreen(
     stepBar(5),
     screenHead(TITLE, { demo: c.synthetic }),
-    stale ? null : sayable(el("p", {}, NO_DRAFT), "फ़ीडबैक", press),
+    stale ? null : sayable(el("p", {}, NO_DRAFT), tr("फ़ीडबैक", "Feedback"), press),
     msg,
     button,
   );
@@ -92,7 +93,7 @@ function noDraft(ctx, c) {
 // message is shown and the button works again) or the citizen has left.
 export async function makeFeedback(ctx, id, button, msg) {
   setMsg(msg, "");
-  setBusy(button, "फ़ीडबैक बन रहा है…");
+  setBusy(button, tr("फ़ीडबैक बन रहा है…", "Making feedback…"));
   const slow = setTimeout(() => { if (ctx.isCurrent()) setMsg(msg, SLOW_TEXT, "info"); }, SLOW_MS);
   try {
     const result = await api(`/api/cases/${id}/feedback`, { method: "POST", timeout: TIMEOUT.feedback });
@@ -124,7 +125,7 @@ function showDraft(ctx, c, draft) {
   const box = el("textarea", {
     id: "feedback-text", rows: 10, value: kept !== null ? kept : base, "aria-describedby": "feedback-msg",
   });
-  const msg = sayable(msgBox(), "संदेश");
+  const msg = sayable(msgBox(), tr("संदेश", "Message"));
   msg.id = "feedback-msg";
   // Everything under the message box. It is redrawn per state so there is always exactly ONE
   // filled button: "कॉपी करें" before copying (and when copying failed), "हो गया" after.
@@ -181,12 +182,12 @@ function showDraft(ctx, c, draft) {
   const doneButton = mainButton({ label: DONE, icon: "check", href: "#/" });
   // "फिर से": the clipboard can be lost while switching apps.
   const againLink = el("div", { class: "text-link-center" },
-    textLink({ label: "फिर से कॉपी करें", icon: "copy", onClick: copy }));
+    textLink({ label: tr("फिर से कॉपी करें", "Copy again"), icon: "copy", onClick: copy }));
   after.replaceChildren(copyButton);
 
   // Listening blocks: the never-sent notice (ending with "कॉपी करें" while that button is there),
   // the box as it is NOW (with the citizen's changes), the message, and the last-job guide's blocks.
-  const draftNote = sayable(notice(DRAFT_NOTICE, "warn"), "ज़रूरी बात",
+  const draftNote = sayable(notice(DRAFT_NOTICE, "warn"), tr("ज़रूरी बात", "Important"),
     (node) => [shownText(node), copyButton.isConnected ? pressLine(COPY) : ""]);
 
   showScreen(
@@ -195,7 +196,7 @@ function showDraft(ctx, c, draft) {
     // Above the box, so it is read before copying.
     draftNote,
     el("div", { class: "field" },
-      sayField(el("div", {}, el("label", { for: "feedback-text" }, "फ़ीडबैक का पाठ (आप इसे बदल सकते हैं)"), box), "फ़ीडबैक का पाठ")),
+      sayField(el("div", {}, el("label", { for: "feedback-text" }, tr("फ़ीडबैक का पाठ (आप इसे बदल सकते हैं)", "Feedback text (you can change it)")), box), tr("फ़ीडबैक का पाठ", "Feedback text"))),
     msg,
     after,
   );

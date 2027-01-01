@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { chooseHindiVoice, readSlashes, sentences, speechParts, SPEECH_MAX_WORDS } from "../../frontend/js/speech.js";
+import { chooseHindiVoice, PAUSE_MS, readMarks, readSlashes, sentences, speechParts, speechPlan, SPEECH_MAX_WORDS } from "../../frontend/js/speech.js";
 
 const LOCAL_HI = { name: "local", lang: "hi-IN", localService: true };
 const NETWORK_HI = { name: "online", lang: "hi_IN", localService: false };
@@ -45,4 +45,16 @@ test("no utterance is longer than the word limit", () => {
 
 test("empty texts are skipped", () => {
   assert.deepEqual(speechParts(["", null, "नमस्ते।"]), ["नमस्ते।"]);
+});
+
+test("a pipe ends a sentence, other marks are a comma, and the pause grows to line and paragraph", () => {
+  assert.equal(readMarks("राम घर गया| सीता आई॥"), "राम घर गया। सीता आई।");
+  assert.equal(readMarks("सूचना: जल विभाग (काल्पनिक) - 10:30 बजे, 2026-27।"), "सूचना, जल विभाग, काल्पनिक, 10:30 बजे, 2026-27।");
+  assert.equal(readMarks("- पहली बात;\nजल-विभाग"), "पहली बात\nजल-विभाग");
+  const { sentence, line, paragraph } = PAUSE_MS;
+  assert.deepEqual(speechPlan(["एक। दो|\nतीन\n\nचार", "पाँच।"]).map((p) => [p.text, p.pause]), [
+    ["एक।", sentence], ["दो।", line], ["तीन", paragraph], ["चार", paragraph], ["पाँच।", paragraph],
+  ]);
+  const long = Array.from({ length: 30 }, (_, i) => `शब्द${i}`).join(" ") + "।";
+  assert.deepEqual(speechPlan(long).map((p) => p.pause), [0, paragraph]);
 });

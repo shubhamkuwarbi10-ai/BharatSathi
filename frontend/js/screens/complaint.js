@@ -9,14 +9,15 @@ import { sayable, sayField, sayFold, shownText } from "../listen.js";
 import { mainButton, outlineButton, screenHead, setFrame, showScreen, stepBar } from "../frame.js";
 import { getComplaint, getNewCase, setComplaint } from "../store.js";
 import { PASTE_HELP } from "../text.js";
+import { tr } from "../lang.js";
 
-const INTRO = "जो शिकायत आपने पहले दर्ज की थी, उसका पूरा पाठ नीचे डालें।";
-const WHERE = "पोर्टल पर अपनी शिकायत का पेज, या शिकायत की पर्ची या SMS। जन सेवा केंद्र (CSC) वाले मदद कर सकते हैं।";
-const PRIVACY = "पाठ में फोन नंबर, आधार नंबर या पूरा पता हो तो हटा दें। जाँच के लिए उनकी ज़रूरत नहीं।";
-const EMPTY = "पहले शिकायत का पाठ डालें।";
+const INTRO = tr("जो शिकायत आपने पहले दर्ज की थी, उसका पूरा पाठ नीचे डालें।", "Put the full text of the complaint you filed earlier below.");
+const WHERE = tr("पोर्टल पर अपनी शिकायत का पेज, या शिकायत की पर्ची या SMS। जन सेवा केंद्र (CSC) वाले मदद कर सकते हैं।", "Your complaint's page on the portal, or the complaint slip or SMS. The Common Service Centre (CSC) staff can help.");
+const PRIVACY = tr("पाठ में फोन नंबर, आधार नंबर या पूरा पता हो तो हटा दें। जाँच के लिए उनकी ज़रूरत नहीं।", "If the text has a phone number, Aadhaar number or full address, remove it. The check does not need them.");
+const EMPTY = tr("पहले शिकायत का पाठ डालें।", "First put in the complaint text.");
 // After a check failed, the case already exists for the old text (store.getNewCase). The backend
 // cannot change a case's complaint, so changed text makes a second case: say so before it happens.
-const NEW_CASE_NOTE = "इस शिकायत का मामला पिछली बार बन गया था। पाठ बदलने पर नया मामला बनेगा, और पुराना मामला होम पर रहेगा।";
+const NEW_CASE_NOTE = tr("इस शिकायत का मामला पिछली बार बन गया था। पाठ बदलने पर नया मामला बनेगा, और पुराना मामला होम पर रहेगा।", "A case for this complaint was made last time. If you change the text, a new case will be made, and the old case will stay on Home.");
 
 export function render(ctx) {
   setFrame({ back: "#/" });
@@ -31,9 +32,9 @@ export function render(ctx) {
   const title = el("input", {
     type: "text", id: "title", maxlength: 200, value: saved.title, "aria-describedby": "title-help",
   });
-  const msg = sayable(msgBox(), "संदेश");
+  const msg = sayable(msgBox(), tr("संदेश", "Message"));
   msg.id = "complaint-msg"; // the box points at it, so focus on the box reads the error too
-  const changed = sayable(notice(NEW_CASE_NOTE, "info"), "नया मामला");
+  const changed = sayable(notice(NEW_CASE_NOTE, "info"), tr("नया मामला", "New case"));
   const showChanged = () => { changed.hidden = !(earlier && box.value.trim() !== earlier.complaint); };
   showChanged();
   // Every key press is kept, so the back key or a reload never loses the text.
@@ -56,19 +57,19 @@ export function render(ctx) {
   // where to find the text, the box, how to paste, the new-case note, the privacy line, the name.
   showScreen(
     stepBar(1),
-    sayable(screenHead("आपकी शिकायत", {}, el("p", {}, INTRO)), "परिचय", (node) => [shownText(node), "फिर नीचे 'आगे' दबाएं।"]),
-    sayFold("पाठ कहाँ मिलेगा", "पाठ कहाँ मिलेगा?", el("p", {}, WHERE)),
+    sayable(screenHead(tr("आपकी शिकायत", "Your complaint"), {}, el("p", {}, INTRO)), tr("परिचय", "Intro"), (node) => [shownText(node), tr("फिर नीचे 'आगे' दबाएं।", "Then press 'Next' below.")]),
+    sayFold(tr("पाठ कहाँ मिलेगा", "Where to find the text"), tr("पाठ कहाँ मिलेगा?", "Where to find the text?"), el("p", {}, WHERE)),
     el("div", { class: "field" },
-      sayField(el("div", {}, el("label", { for: "complaint" }, "शिकायत का पाठ"), box), "शिकायत का पाठ"),
-      sayable(el("p", { class: "help", id: "complaint-help" }, PASTE_HELP), "चिपकाने का तरीका"),
+      sayField(el("div", {}, el("label", { for: "complaint" }, tr("शिकायत का पाठ", "Complaint text")), box), tr("शिकायत का पाठ", "Complaint text")),
+      sayable(el("p", { class: "help", id: "complaint-help" }, PASTE_HELP), tr("चिपकाने का तरीका", "How to paste")),
       pasteButton(box, ctx)),
     changed,
-    sayable(el("p", { class: "privacy", id: "complaint-privacy" }, icon("shield"), el("span", {}, PRIVACY)), "निजी जानकारी"),
-    fold("मामले का छोटा नाम (चाहें तो)",
-      sayField(el("div", {}, el("label", { for: "title" }, "छोटा नाम"), title), "छोटा नाम"),
-      el("p", { class: "help", id: "title-help" }, "जैसे: हैंडपंप वाली शिकायत। अपना नाम या फोन न लिखें।")),
+    sayable(el("p", { class: "privacy", id: "complaint-privacy" }, icon("shield"), el("span", {}, PRIVACY)), tr("निजी जानकारी", "Personal details")),
+    fold(tr("मामले का छोटा नाम (चाहें तो)", "Short name for the case (optional)"),
+      sayField(el("div", {}, el("label", { for: "title" }, tr("छोटा नाम", "Short name")), title), tr("छोटा नाम", "Short name")),
+      el("p", { class: "help", id: "title-help" }, tr("जैसे: हैंडपंप वाली शिकायत। अपना नाम या फोन न लिखें।", "For example: hand pump complaint. Do not write your name or phone number."))),
     msg,
-    mainButton({ label: "आगे", iconEnd: "next", onClick: next }),
+    mainButton({ label: tr("आगे", "Next"), iconEnd: "next", onClick: next }),
   );
 }
 
@@ -79,7 +80,7 @@ export function render(ctx) {
 function pasteButton(box, ctx) {
   if (!(navigator.clipboard && navigator.clipboard.readText && window.isSecureContext)) return null;
   return outlineButton({
-    label: "चिपकाएँ", icon: "copy", small: true,
+    label: tr("चिपकाएँ", "Paste"), icon: "copy", small: true,
     onClick: async () => {
       let text = "";
       try {

@@ -13,9 +13,10 @@ import { listenDock, resetListening, sayable } from "./listen.js";
 import { pressLine } from "./say.js";
 import { sceneBox } from "./scene3d.js";
 import { animateScreen } from "./reveal.js";
+import { tr } from "./lang.js";
 
 const app = () => document.getElementById("app");
-const APP_NAME = "भारतसाथी";
+const APP_NAME = tr("भारतसाथी", "BharatSathi");
 
 // back: the href of "← पीछे" (null hides it, as on Home). trust: false hides the trust band, which
 // Home shows as a bigger notice card instead. wide: Home's wider page (text and picture side by
@@ -86,7 +87,7 @@ export function showScreen(...nodes) {
 }
 
 export function loadingScreen() {
-  showScreen(el("p", { class: "loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), "लोड हो रहा है…"));
+  showScreen(el("p", { class: "loading" }, el("span", { class: "spinner", "aria-hidden": "true" }), tr("लोड हो रहा है…", "Loading…")));
 }
 
 // Something went wrong inside a screen: the server's Hindi message and ONE way forward.
@@ -94,11 +95,11 @@ export function loadingScreen() {
 // Pass no retry when trying again cannot help (e.g. the case does not exist: 404).
 export function errorScreen(message, retry) {
   setFrame({ back: "#/" });
-  const label = retry ? "फिर कोशिश करें" : "होम पर जाएं";
+  const label = retry ? tr("फिर कोशिश करें", "Try again") : tr("होम पर जाएं", "Go to Home");
   const box = el("div", { class: "msg msg-error" }, icon("alert"), el("span", {}, message));
   showScreen(
-    screenHead("कुछ गड़बड़ हुई"),
-    sayable(box, "गड़बड़", () => ["कुछ गड़बड़ हुई।", message, pressLine(label)]),
+    screenHead(tr("कुछ गड़बड़ हुई", "Something went wrong")),
+    sayable(box, tr("गड़बड़", "Error"), () => [tr("कुछ गड़बड़ हुई।", "Something went wrong."), message, pressLine(label)]),
     retry ? mainButton({ label, onClick: retry }) : mainButton({ label, icon: "home", href: "#/" }),
   );
 }
@@ -113,8 +114,8 @@ export function retryUnless404(err, again) {
 // The full step bar: "कदम 2 / 5 · रिपोर्ट" and 5 squares (done = ✓, current = framed).
 // Display only: nothing here can be tapped.
 export function stepBar(current) {
-  return el("nav", { class: "steps", "aria-label": "कदम" },
-    el("p", { class: "steps-text", id: "step-text" }, `कदम ${current} / ${STEPS.length} · ${STEPS[current - 1]}`),
+  return el("nav", { class: "steps", "aria-label": tr("कदम", "Steps") },
+    el("p", { class: "steps-text", id: "step-text" }, tr(`कदम ${current} / ${STEPS.length} · ${STEPS[current - 1]}`, `Step ${current} / ${STEPS.length} · ${STEPS[current - 1]}`)),
     el("ol", { class: "steps-list", "aria-hidden": "true" }, STEPS.map((word, i) => {
       const n = i + 1;
       const state = n < current ? "done" : n === current ? "current" : "todo";
@@ -127,8 +128,8 @@ export function stepBar(current) {
 // The one-line bar of the demand screens: "कदम 3 / 5 · माँग 2 / 3" and one dot per demand, so all
 // three answer buttons fit on the first phone screen. done[i] = demand i+1 has an answer.
 export function demandStepBar(n, total, done) {
-  return el("nav", { class: "steps steps-compact", "aria-label": "कदम" },
-    el("p", { class: "steps-text", id: "step-text" }, `कदम 3 / ${STEPS.length} · माँग ${n} / ${total}`),
+  return el("nav", { class: "steps steps-compact", "aria-label": tr("कदम", "Steps") },
+    el("p", { class: "steps-text", id: "step-text" }, tr(`कदम 3 / ${STEPS.length} · माँग ${n} / ${total}`, `Step 3 / ${STEPS.length} · Demand ${n} / ${total}`)),
     el("ol", { class: "dots", "aria-hidden": "true" }, done.map((isDone, i) => {
       const state = i + 1 === n ? "current" : isDone ? "done" : "todo";
       return el("li", { class: `dot dot-${state}` }, state === "done" ? icon("check") : String(i + 1));
@@ -218,7 +219,7 @@ export function waitPanel(title, text, { scene = true } = {}) {
   const heading = el("p", { class: "wait-title" });
   const node = el("div", { class: "wait", role: "status" },
     scene ? sceneBox("checking") : el("span", { class: "spinner wait-spinner", "aria-hidden": "true" }),
-    sayable(el("div", { class: "wait-text" }, heading, text ? el("p", {}, text) : null, slow), "इंतज़ार"));
+    sayable(el("div", { class: "wait-text" }, heading, text ? el("p", {}, text) : null, slow), tr("इंतज़ार", "Waiting")));
   const first = setTimeout(() => { heading.textContent = title; }, 50);
   const timer = setTimeout(() => setMsg(slow, SLOW_TEXT, "info"), SLOW_MS);
   return { node, done: () => { clearTimeout(first); clearTimeout(timer); heading.textContent = title; } };

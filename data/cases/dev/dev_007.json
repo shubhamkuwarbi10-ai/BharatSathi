@@ -3,6 +3,7 @@
   "synthetic": true,
   "split": "dev",
   "title": "खेत की पैमाइश और खतौनी में नाम",
+  "title_en": "Field measurement and name in land record (khatauni)",
   "department": "राजस्व",
   "patterns": ["transfer", "conditional", "info_partial"],
   "complaint": "ग्राम नीमखेड़ा में मेरे खेत की मेड़ पड़ोसी ने काटकर अपने खेत में मिला ली है, खेत की पैमाइश कराई जाए। खतौनी में मेरे पिता का नाम गलत लिखा है, उसे सही किया जाए। पैमाइश किस तारीख को होगी, यह भी बताया जाए ताकि मैं मौके पर मौजूद रहूँ।",

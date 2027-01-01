@@ -7,6 +7,8 @@ BharatSathi splits the complaint into separate demands, labels each one with an 
 from the report, explains the result in simple Hindi (text and read-aloud audio), lets the
 citizen say what really happened, and drafts Hindi feedback that **the citizen submits on
 the portal themselves**. The app never submits to or scrapes any government portal.
+A हिंदी / English switch in the top bar shows the app's own text in English; the citizen's and
+the office's words stay as written.
 
 Status: working prototype. All cases in this repo are **synthetic**.
 

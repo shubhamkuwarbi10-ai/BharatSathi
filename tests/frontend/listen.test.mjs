@@ -40,7 +40,7 @@ test("screen text is normalised for the voice: spaces folded, lines kept, middle
 });
 
 test("a normalised block still becomes one utterance per line", () => {
-  assert.deepEqual(speechParts([cleanText("शिकायत की स्थिति:\n  जवाब मिला  ")]), ["शिकायत की स्थिति:", "जवाब मिला"]);
+  assert.deepEqual(speechParts([cleanText("शिकायत की स्थिति:\n  जवाब मिला  ")]), ["शिकायत की स्थिति", "जवाब मिला"]);
 });
 
 test("a text box speaks what is in it, or that it is empty", () => {

@@ -15,8 +15,11 @@
 .topbar-dock:empty { display: none; }
 /* Home stands out at the right end (the user's sketch of 2027-01-01: "a different colour which
    also pops out"): a saffron key with ink words. Ink on saffron 5.2:1, on the hover tint 7.7:1. */
+.topbar-right { justify-self: end; grid-column: 3; display: flex; align-items: center; gap: 6px; }
+/* The language switch: a plain outline key, so home stays the one key that pops out. */
+.topbar-lang { border: 2px solid var(--ink); background: var(--paper); font: inherit; font-weight: 800; cursor: pointer; }
 #nav-home {
-  justify-self: end; grid-column: 3; padding: 0 16px;
+  padding: 0 16px;
   background: var(--saffron); color: var(--ink); box-shadow: 0 2px 0 var(--saffron-deep);
 }
 #nav-home:hover { background: #F2A55C; text-decoration: none; }
@@ -26,17 +29,9 @@
 /* At a very large system font the name goes first, so the two buttons never wrap or get cut. */
 @media (max-width: 330px) { .topbar-name { display: none; } }
 
-/* ---------- trust strip ---------- */
-.trust { background: var(--saffron-tint); color: var(--ink); border-bottom: 1px solid var(--line); }
-.trust > summary {
-  display: flex; gap: 8px; align-items: flex-start; min-height: var(--tap); padding-top: 8px; padding-bottom: 8px;
-  font-size: 0.9rem; font-weight: 600; line-height: 1.45; list-style: none; cursor: pointer;
-}
-.trust > summary::-webkit-details-marker { display: none; }
-.trust > summary .icon { margin-top: 0.15em; }
-.trust > summary:focus-visible { outline-offset: -3px; }
-.trust-more { padding-bottom: 10px; font-size: 0.9rem; }
-.trust-more > * + * { margin-top: 6px; }
+/* ---------- the AI line (Claude mode only) ---------- */
+.trust { margin: 0; padding: 8px 0; background: var(--saffron-tint); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 0.9rem; font-weight: 600; }
+.trust > .wrap { display: block; }
 
 /* ---------- main column ---------- */
 /* main#app, not main: .wrap's padding shorthand (a class) would win and leave the last button
@@ -157,7 +152,7 @@ main#app.app--wide { max-width: 1160px; }
 .wait-title { font-size: 1.15rem; font-weight: 700; }
 
 /* ---------- footer and toast ---------- */
-.site-footer { color: var(--ink-2); font-size: 0.9rem; border-top: 1px solid var(--line); padding: 16px 0 110px; }
+.site-footer { padding-bottom: 110px; }
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 10;
   width: calc(100% - 32px); max-width: 608px;
