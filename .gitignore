@@ -45,3 +45,6 @@ brag-output/
 
 # CodeGraph index (local, rebuilt by `codegraph init`).
 .codegraph/
+
+# The held-out test cases stay off GitHub; each teammate keeps a local copy (tests skip without it).
+data/cases/test/

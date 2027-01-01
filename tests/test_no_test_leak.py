@@ -56,6 +56,11 @@ TEST_DATE_ALLOWED: dict[tuple[str, str], str] = {}
 HI_ALLOWED: dict[tuple[str, str], tuple[str, str]] = {}
 
 
+# The held-out split is gitignored (kept only on the team's computers): without it there is nothing to check.
+pytestmark = pytest.mark.skipif(not any((ROOT / "data" / "cases" / "test").glob("*.json")),
+                                reason="data/cases/test is not on this computer (it is gitignored)")
+
+
 # ---------- reading the cases ----------
 
 def _cases(split):

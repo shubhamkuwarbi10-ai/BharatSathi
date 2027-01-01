@@ -18,9 +18,9 @@ KEYS = {"id", "synthetic", "split", "title", "department", "patterns", "complain
 GOLD_KEYS = {"demand_hi", "type", "label", "quote", "why"}
 
 
-def test_there_are_cases_in_both_splits():
-    splits = {f.parent.name for f in FILES}
-    assert {"dev", "test"} <= splits
+def test_there_are_dev_cases():
+    # data/cases/test (the held-out split) is gitignored: it is checked here only where it exists.
+    assert "dev" in {f.parent.name for f in FILES}
 
 
 @pytest.mark.parametrize("path", FILES, ids=[f"{f.parent.name}/{f.name}" for f in FILES])
