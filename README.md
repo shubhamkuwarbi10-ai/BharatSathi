@@ -543,17 +543,6 @@ label changed to another wrong one in full mode (test_003 #1). Nothing was tuned
   did not know. Afterwards: 33/50, still 0/32. Those cases are no longer held out. An honest
   measure still needs a fresh held-out set written by people who have not read the rules.
 
-### Claude provider status
-
-- **The Claude provider has not been run on these cases yet** (no key on the build machine).
-  Its numbers are the next thing to measure: run the commands above with
-  `--provider anthropic` after `ant auth login` (or with a key).
-- **For Claude, `test` is no longer a clean held-out set**: it was read while the prompt was
-  written (see `docs/DECISIONS.md`, Evaluation). Final Claude numbers need a fresh set written
-  by people who have not read the prompt.
-
----
-
 ## Adding test cases
 
 One JSON file per case in `data/cases/dev/` (for tuning) or `data/cases/test/` (held out).
